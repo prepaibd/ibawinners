@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import type { OptionLabel, Program } from "@/types/content";
 import type { ScoreSummary } from "@/lib/scoring";
+import { USE_REAL_AUTH, serverLogout, serverUpdateProfile } from "@/lib/api/auth";
 
 export interface MockUser {
   id: string;
@@ -124,13 +125,24 @@ export const actions = {
   signIn(user: Omit<MockUser, "id" | "plan"> & Partial<Pick<MockUser, "plan">>) {
     setState((s) => ({ ...s, user: { id: s.user?.id ?? uid(), plan: s.user?.plan ?? "free", ...s.user, ...user } }));
   },
+  /** Replace the user with the server's view (real-auth mode). */
+  setUser(user: MockUser | null) {
+    setState((s) => ({ ...s, user }));
+  },
   // PATCH /me
   updateUser(patch: Partial<MockUser>) {
     setState((s) => (s.user ? { ...s, user: { ...s.user, ...patch } } : s));
+    if (USE_REAL_AUTH) {
+      const { name, program, targetDate } = patch;
+      if (name !== undefined || program !== undefined || "targetDate" in patch) {
+        void serverUpdateProfile({ name, program, targetDate });
+      }
+    }
   },
   // POST /auth/logout
   signOut() {
     setState((s) => ({ ...s, user: null }));
+    if (USE_REAL_AUTH) void serverLogout();
   },
   // PUT /attempts/drafts/:testId
   saveDraft(draft: Draft) {

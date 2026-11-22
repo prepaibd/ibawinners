@@ -1,9 +1,10 @@
 "use client";
 import { Eye, EyeOff } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { USE_REAL_AUTH, googleLoginUrl } from "@/lib/api/auth";
 import { actions } from "@/lib/store/app-store";
 import { useNav } from "@/lib/nav";
 import type { Program } from "@/types/content";
@@ -29,6 +30,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [errors, setErrors] = useState<Errors>({});
   const [program, setProgram] = useState<Program>("mba");
   const [busy, setBusy] = useState(false);
+  const locale = useLocale();
+  const [oauthError, setOauthError] = useState<string | null>(null);
+
+  // The backend redirects failed Google sign-ins to /login?error=<code>.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    if (code) setOauthError(code);
+  }, []);
 
   const finish = () => nav("/dashboard");
 
@@ -54,6 +63,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   };
 
   const google = () => {
+    if (USE_REAL_AUTH) {
+      // Server-side OAuth: the backend sets session cookies and redirects back to `next`.
+      window.location.href = googleLoginUrl(`/${locale}/dashboard`);
+      return;
+    }
     // Real app: redirect to GET /auth/google (OAuth). Mocked with a sample account.
     actions.signIn({ name: "Nusrat Jahan", email: "nusrat.jahan@gmail.com", authProvider: "google", program });
     finish();
@@ -82,13 +96,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <Button variant="outline" size="lg" className="mt-8 w-full" onClick={google}>
         <GoogleIcon /> {t("google")}
       </Button>
-      <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase text-muted">
-        <span className="h-px flex-1 bg-border" />
-        {t("or")}
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {oauthError && (
+        <p role="alert" className="mt-4 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">
+          {t.has(`oauthErrors.${oauthError}`) ? t(`oauthErrors.${oauthError}`) : t("oauthErrors.generic")}
+        </p>
+      )}
+      {!USE_REAL_AUTH && (
+        <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase text-muted">
+          <span className="h-px flex-1 bg-border" />
+          {t("or")}
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      )}
 
-      <form noValidate onSubmit={onSubmit} className="space-y-4">
+      {/* Email/password is deferred on the backend; hidden while real auth is on. */}
+      <form hidden={USE_REAL_AUTH} noValidate onSubmit={onSubmit} className="space-y-4">
         {mode === "signup" &&
           field(
             "name",
@@ -155,7 +177,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </Link>
       </p>
       {mode === "signup" && <p className="mt-4 text-center text-xs text-muted">{t("terms")}</p>}
-      <p className="mt-6 rounded-lg bg-surface-2 px-3 py-2 text-center text-xs text-muted">{t("demoNote")}</p>
+      {!USE_REAL_AUTH && (
+        <p className="mt-6 rounded-lg bg-surface-2 px-3 py-2 text-center text-xs text-muted">{t("demoNote")}</p>
+      )}
     </div>
   );
 }

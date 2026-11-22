@@ -44,6 +44,9 @@ services:
       # content backend is built. Enable (inlined at build time) when wiring the frontend:
       # args:
       #   NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+      args:
+        # Real Google sign-in + cookie sessions (content stays mock). Inlined at build time.
+        NEXT_PUBLIC_AUTH_API_URL: http://localhost:8000/api/v1
     depends_on:
       - backend
     ports:

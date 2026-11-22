@@ -238,6 +238,15 @@
       "email": "Enter a valid email address.",
       "password": "Use at least 8 characters."
     },
+    "oauthErrors": {
+      "google_denied": "Google sign-in was cancelled.",
+      "email_not_verified": "An unverified account already uses this email, so we couldn't link Google to it.",
+      "google_email_unverified": "Your Google email address isn't verified.",
+      "account_disabled": "This account has been disabled.",
+      "invalid_state": "The sign-in session expired. Please try again.",
+      "google_not_configured": "Google sign-in isn't set up on the server yet.",
+      "generic": "Google sign-in failed. Please try again."
+    },
     "panel": {
       "title": "Prepare smarter for the IBA admission test",
       "p1": "Real past papers with exam timing and negative marking",

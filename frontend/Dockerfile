@@ -13,6 +13,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # NEXT_PUBLIC_* values are inlined at build time.
 ARG NEXT_PUBLIC_API_BASE_URL=""
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_AUTH_API_URL=""
+ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
 COPY --from=deps /app/node_modules ./node_modules
 # `npm run build` runs the `prebuild` content script, so content/ and scripts/ are required.
 COPY package.json package-lock.json next.config.ts tsconfig.json postcss.config.mjs ./

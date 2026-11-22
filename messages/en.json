@@ -1,0 +1,718 @@
+{
+  "meta": {
+    "title": "IBA Winners: IBA BBA & MBA admission test preparation",
+    "description": "Practise real IBA past papers under exam conditions, with step-by-step solutions in English and Bangla, topic-wise quizzes and progress tracking."
+  },
+  "common": {
+    "darkMode": "Switch to dark mode",
+    "lightMode": "Switch to light mode",
+    "skipToContent": "Skip to content",
+    "comingSoon": "Coming soon",
+    "free": "Free",
+    "premium": "Premium",
+    "save": "Save",
+    "saved": "Saved",
+    "notAttempted": "Not attempted yet",
+    "best": "Best: {score}",
+    "accuracyShort": "Accuracy {n}%"
+  },
+  "nav": {
+    "main": "Main",
+    "pastPapers": "Past papers",
+    "study": "Study materials",
+    "practice": "Practice",
+    "pricing": "Pricing",
+    "login": "Log in",
+    "signup": "Sign up free",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "For IBA BBA & MBA admission tests",
+      "title": "Practise the real IBA test before test day",
+      "titleHighlight": "real IBA test",
+      "subtitle": "Solve previous years' questions in an exam-like interface with a timer and negative marking. See your score instantly and learn from step-by-step solutions in English and Bangla.",
+      "ctaPrimary": "Start practising free",
+      "ctaSecondary": "Try a past question",
+      "note": "No card needed. Free plan includes a full past paper."
+    },
+    "preview": {
+      "label": "Preview of the exam screen",
+      "paper": "MBA · Dec 2015",
+      "section": "Mathematics",
+      "question": "Question {n} of {total}",
+      "flag": "Flag",
+      "next": "Next",
+      "palette": "Question palette",
+      "answered": "Answered",
+      "flagged": "Flagged",
+      "current": "Current"
+    },
+    "stats": {
+      "questions": "questions in the Dec 2015 MBA paper",
+      "topics": "topics tracked for weak-spot analysis",
+      "languages": "explanations in English & বাংলা",
+      "mobile": "built for your phone first"
+    },
+    "programs": {
+      "title": "Choose your program",
+      "subtitle": "Each program follows its own test pattern, sections and past papers.",
+      "bba": {
+        "name": "BBA",
+        "desc": "For HSC and A-level students applying to the IBA undergraduate program.",
+        "sections": "English · Mathematics · Analytical Ability · Writing"
+      },
+      "mba": {
+        "name": "MBA",
+        "desc": "For graduates applying to the IBA MBA program.",
+        "sections": "Language & Communication · Mathematics · Analytical Ability · Writing"
+      },
+      "papers": "{count, plural, =0 {Past papers coming soon} one {# past paper ready} other {# past papers ready}}",
+      "explore": "Explore {program}"
+    },
+    "features": {
+      "title": "Everything you need, in one place",
+      "subtitle": "Built around how the IBA test actually works.",
+      "papers": {
+        "title": "Previous years' questions",
+        "desc": "Browse by program, year and section. Take them in an exam-like interface with a timer, question palette and negative marking."
+      },
+      "study": {
+        "title": "Study materials",
+        "desc": "Notes, formula sheets, grammar rules and tips organized by subject and topic. Search them and bookmark what matters."
+      },
+      "practice": {
+        "title": "Topic quizzes & mock tests",
+        "desc": "Drill one topic at a time, or sit a full timed mock. Every question links back to the concept it tests."
+      },
+      "progress": {
+        "title": "Progress dashboard",
+        "desc": "Track accuracy, streaks and history. See your weakest topics and practise them next."
+      }
+    },
+    "sample": {
+      "title": "Try a real past question",
+      "subtitle": "From the IBA MBA test, December 2015. Pick an answer to see the solution.",
+      "tabs": "Sample questions",
+      "chooseAnswer": "Choose an answer",
+      "correct": "Correct!",
+      "incorrect": "Not quite. The correct answer is {answer}.",
+      "explanation": "Explanation",
+      "trick": "Quick trick",
+      "trap": "Common trap",
+      "tryAgain": "Try again",
+      "showSetup": "Puzzle setup",
+      "language": "Explanation language",
+      "more": "Solve the full paper"
+    },
+    "how": {
+      "title": "How it works",
+      "step1": {
+        "title": "Pick your program",
+        "desc": "Choose BBA or MBA and set your test date."
+      },
+      "step2": {
+        "title": "Solve under exam conditions",
+        "desc": "Take past papers and mocks with the real timing and marking."
+      },
+      "step3": {
+        "title": "Review and fix weak topics",
+        "desc": "Read the solutions, then drill the topics where you lost marks."
+      }
+    },
+    "pricing": {
+      "title": "Start free. Upgrade when you're ready.",
+      "subtitle": "Pay securely with bKash or Nagad.",
+      "free": {
+        "name": "Free",
+        "price": "৳0",
+        "period": "forever",
+        "f1": "One full past paper per program",
+        "f2": "All study notes and formula sheets",
+        "f3": "3 topic quizzes a day",
+        "f4": "Basic progress tracking",
+        "cta": "Create free account"
+      },
+      "premium": {
+        "name": "Premium",
+        "badge": "Most popular",
+        "price": "৳299",
+        "period": "per month",
+        "alt": "or ৳1,499 for 6 months",
+        "f1": "Every past paper, BBA and MBA",
+        "f2": "Unlimited topic quizzes",
+        "f3": "Full timed mock tests",
+        "f4": "Detailed analytics and weak-topic drills",
+        "cta": "Go Premium"
+      },
+      "payWith": "Pay with bKash or Nagad"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "Are these real IBA questions?",
+      "a1": "Yes. The past papers are questions from previous IBA admission tests, each with a worked solution. Questions with printing errors are clearly marked and are not counted in your score.",
+      "q2": "Does the exam screen match the real test?",
+      "a2": "Each paper uses its own time limit and marking scheme, including negative marking for wrong answers, so your practice score reflects the real test.",
+      "q3": "Can I study in Bangla?",
+      "a3": "Many explanations are already available in Bangla, and you can switch with one tap. A full Bangla interface is on the way.",
+      "q4": "Does it work on my phone?",
+      "a4": "Yes. IBA Winners is designed for phones first, and it also works on tablets and computers.",
+      "q5": "How do I pay for Premium?",
+      "a5": "You can pay with bKash or Nagad. You can cancel anytime, and you keep Premium until the end of the period you paid for."
+    },
+    "cta": {
+      "title": "Your IBA seat starts with today's practice",
+      "subtitle": "Create a free account and solve your first past paper in minutes.",
+      "button": "Start practising free"
+    }
+  },
+  "footer": {
+    "tagline": "Exam preparation for IBA BBA and MBA admission tests, built for students in Bangladesh.",
+    "prepare": "Prepare",
+    "company": "IBA Winners",
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "disclaimer": "An independent preparation platform, not affiliated with the Institute of Business Administration, University of Dhaka."
+  },
+  "subjects": {
+    "english": "English",
+    "math": "Mathematics",
+    "analytical": "Analytical",
+    "writing": "Writing"
+  },
+  "app": {
+    "upgradeTitle": "Go Premium",
+    "upgradeDesc": "Every past paper, unlimited quizzes and full mock tests.",
+    "upgradeCta": "See plans",
+    "nav": {
+      "label": "App",
+      "account": "Account",
+      "dashboard": "Home",
+      "papers": "Papers",
+      "practice": "Practice",
+      "study": "Study",
+      "progress": "Progress",
+      "saved": "Saved",
+      "profile": "Profile"
+    },
+    "userMenu": {
+      "login": "Log in",
+      "signup": "Sign up",
+      "premium": "Premium",
+      "free": "Free plan",
+      "profile": "Profile & settings",
+      "logout": "Log out"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to continue your preparation.",
+      "submit": "Log in",
+      "switchText": "New to IBA Winners?",
+      "switchLink": "Create an account"
+    },
+    "signup": {
+      "title": "Create your free account",
+      "subtitle": "Start with a full past paper and step-by-step solutions.",
+      "submit": "Create account",
+      "switchText": "Already have an account?",
+      "switchLink": "Log in"
+    },
+    "google": "Continue with Google",
+    "or": "or",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "program": "I'm preparing for",
+    "forgot": "Forgot password?",
+    "terms": "By creating an account you agree to our Terms and Privacy Policy.",
+    "demoNote": "Preview: accounts are saved in this browser only until the backend is connected.",
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter a valid email address.",
+      "password": "Use at least 8 characters."
+    },
+    "panel": {
+      "title": "Prepare smarter for the IBA admission test",
+      "p1": "Real past papers with exam timing and negative marking",
+      "p2": "Step-by-step solutions in English and বাংলা",
+      "p3": "See your weak topics and fix them first"
+    },
+    "forgotPage": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we'll send you a reset link.",
+      "email": "Email",
+      "error": "Enter a valid email address.",
+      "submit": "Send reset link",
+      "back": "Back to log in",
+      "sentTitle": "Check your email",
+      "sentDesc": "If an account exists for {email}, a reset link is on its way."
+    }
+  },
+  "exam": {
+    "intro": {
+      "questions": "Questions",
+      "time": "Time",
+      "maxScore": "Max score",
+      "correct": "for each correct answer",
+      "wrong": "for each wrong answer (negative marking)",
+      "blank": "for skipped questions",
+      "timerNote": "The timer keeps running if you leave. Your answers are saved automatically.",
+      "essayNote": "Writing answers are saved but not scored automatically. Compare them with the model approach afterwards.",
+      "shortcuts": "Shortcuts: A–E to answer, ← → to move, F to flag.",
+      "resume": "Resume · {time} left",
+      "restart": "Start over",
+      "start": "Start test",
+      "back": "Back"
+    },
+    "palette": {
+      "title": "Questions",
+      "open": "Open question list",
+      "item": "Question {n}, {state}",
+      "answered": "Answered",
+      "notAnswered": "Not answered",
+      "flagged": "Flagged"
+    },
+    "exit": "Leave test",
+    "timeLeft": "Time left",
+    "submit": "Submit",
+    "questionOf": "Question {n} of {total}",
+    "marks": "{n} marks",
+    "flag": "Flag",
+    "flagged": "Flagged",
+    "passage": "Passage",
+    "essayLabel": "Your answer",
+    "essayPlaceholder": "Write your answer here…",
+    "words": "{n, plural, one {# word} other {# words}}",
+    "chooseAnswer": "Choose an answer",
+    "clear": "Clear response",
+    "prev": "Previous",
+    "next": "Next",
+    "confirm": {
+      "title": "Submit your test?",
+      "unanswered": "{n, plural, one {# question is} other {# questions are}} still unanswered.",
+      "allDone": "You've answered every question.",
+      "keepGoing": "Keep working",
+      "submit": "Submit now"
+    },
+    "leave": {
+      "title": "Leave this test?",
+      "desc": "Your answers are saved and you can resume later, but the timer keeps running.",
+      "stay": "Stay",
+      "go": "Leave"
+    }
+  },
+  "results": {
+    "metaTitle": "Your results",
+    "empty": {
+      "title": "No result yet",
+      "desc": "Take this test to see your score, topic breakdown and solutions.",
+      "cta": "Take the test"
+    },
+    "submittedOn": "Submitted {date}",
+    "sample": "Sample data",
+    "attempt": "Attempt",
+    "latest": "Latest",
+    "outOf": "out of {max}",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "skipped": "Skipped",
+    "accuracy": "Accuracy",
+    "timeUsed": "Time used {time}",
+    "negative": "−{n} lost to negative marking",
+    "retake": "Retake",
+    "practiseWeak": "Practise {topic}",
+    "bySection": "By section",
+    "section": "Section",
+    "score": "Score",
+    "byTopic": "By topic",
+    "byTopicHint": "Weakest first. Tap a topic to study it.",
+    "reviewTitle": "Review answers",
+    "filter": "Filter questions",
+    "filters": {
+      "all": "All",
+      "wrong": "Wrong",
+      "blank": "Skipped",
+      "flagged": "Flagged",
+      "correct": "Correct"
+    },
+    "noneInFilter": "No questions in this filter.",
+    "toDashboard": "Back to home",
+    "review": {
+      "q": "Question {n}",
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "skipped": "Skipped",
+      "selfReview": "Self-review",
+      "notScored": "Not scored",
+      "passage": "Passage",
+      "noEssay": "No answer written.",
+      "yourAnswer": "Your answer",
+      "showSolution": "Show solution",
+      "hideSolution": "Hide solution",
+      "noExplanation": "Explanation coming soon.",
+      "trick": "Quick trick",
+      "trap": "Common trap",
+      "language": "Explanation language"
+    }
+  },
+  "dashboard": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "greetingName": "{greet}, {name}",
+    "greeting": "{greet}!",
+    "daysLeft": "{n, plural, =0 {Your test is today} one {# day to your test} other {# days to your test}}",
+    "subtitle": "Here's where your preparation stands.",
+    "saveProgress": "Sign up to save progress",
+    "stats": {
+      "tests": "Tests taken",
+      "accuracy": "Accuracy",
+      "solved": "Questions answered",
+      "streak": "Current streak",
+      "days": "{n, plural, one {# day} other {# days}}"
+    },
+    "continue": {
+      "label": "Recommended next",
+      "resumeLabel": "Continue where you left off",
+      "progress": "{answered} answered so far",
+      "meta": "{questions} questions · {minutes} min",
+      "resume": "Resume",
+      "start": "Start"
+    },
+    "quick": {
+      "title": "Jump in",
+      "papers": "Browse past papers",
+      "practice": "Take a topic quiz",
+      "study": "Read study notes"
+    },
+    "empty": {
+      "title": "Your progress will show here",
+      "desc": "Take a test to see accuracy, weak topics and streaks. Or load sample progress to preview the dashboard.",
+      "start": "Start the full paper",
+      "demo": "Load sample progress"
+    },
+    "weak": {
+      "title": "Weak topics",
+      "none": "Answer a few more questions to find your weak topics.",
+      "practise": "Practise"
+    },
+    "seeAll": "See all",
+    "recent": {
+      "title": "Recent tests"
+    },
+    "sample": "sample",
+    "clearDemo": "Clear sample data"
+  },
+  "papers": {
+    "title": "Past papers",
+    "subtitle": "Real IBA admission tests with timing, negative marking and full solutions.",
+    "programs": "Programs",
+    "programHeading": "{program} papers",
+    "comingSoon": "{program} papers are coming soon",
+    "comingSoonDesc": "We're adding them now. Meanwhile, practise topics that appear in every IBA test.",
+    "free": "Free",
+    "premium": "Premium",
+    "questions": "{n} questions",
+    "open": "View paper",
+    "back": "All papers",
+    "meta": {
+      "questions": "Questions",
+      "questionsValue": "{mcq} MCQ marks · {total} questions",
+      "time": "Time",
+      "marking": "Marking",
+      "markingValue": "+{c} correct · {w} wrong"
+    },
+    "startFull": "Start full test",
+    "sectionsTitle": "Practise by section",
+    "sectionsHint": "Each section gets its share of the paper's time.",
+    "sectionN": "Section {n}",
+    "sectionMeta": "{n} questions · {time}",
+    "practiseSection": "Practise this section"
+  },
+  "practice": {
+    "title": "Practice",
+    "subtitle": "Full mock tests and quick topic quizzes built from real IBA questions.",
+    "mocksTitle": "Mock tests",
+    "fullLength": "Full length",
+    "questions": "{n} questions",
+    "startMock": "Start",
+    "moreMocks": "More mock tests coming soon",
+    "moreMocksDesc": "New papers are added as they are prepared.",
+    "topicsTitle": "Topic quizzes",
+    "topicsHint": "Short timed quizzes on one topic, drawn from every past paper.",
+    "quizMeta": "{n} questions · {time}",
+    "start": "Start quiz"
+  },
+  "study": {
+    "title": "Study materials",
+    "subtitle": "Notes, formulas, grammar rules and worked examples for every topic.",
+    "search": "Search topics and concepts",
+    "searchPlaceholder": "Search e.g. percentage, idioms, LCM…",
+    "clearSearch": "Clear search",
+    "filter": "Filter by subject",
+    "all": "All",
+    "savedFilter": "Saved ({n})",
+    "results": "{n, plural, one {# topic} other {# topics}}",
+    "noResults": "No topics match your search.",
+    "noSaved": "You haven't saved any topics yet. Tap the bookmark on a topic to keep it here.",
+    "topicMeta": "{concepts} concepts · {questions} past questions",
+    "topic": {
+      "back": "All topics",
+      "meta": "{concepts} key concepts · {questions} questions in past papers",
+      "practise": "Practise this topic",
+      "practiseSection": "Practise in the paper",
+      "concepts": "Key concepts",
+      "kind": {
+        "formula": "Formula",
+        "rule": "Rule",
+        "method": "Method"
+      },
+      "examples": "Worked examples from past papers",
+      "examplesHint": "Try each one, then open the solution.",
+      "related": "Related topics"
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "subtitle": "Accuracy, activity and topic mastery across all your tests.",
+    "empty": {
+      "title": "No progress yet",
+      "desc": "Your history and topic mastery will appear after your first test.",
+      "cta": "Browse past papers"
+    },
+    "tests": "Tests taken",
+    "accuracy": "Accuracy",
+    "answered": "Questions answered",
+    "streak": "Current streak",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "bySubject": "Accuracy by subject",
+    "activity": "Activity",
+    "activityHint": "Tests submitted per day, last {weeks} weeks.",
+    "activeDays": "Active on {n} days",
+    "topics": "Topic mastery",
+    "topicsHint": "Weakest first.",
+    "topic": "Topic",
+    "correctOf": "Correct",
+    "practise": "Practise",
+    "history": "Test history",
+    "sample": "Sample"
+  },
+  "saved": {
+    "title": "Saved",
+    "subtitle": "Questions and topics you bookmarked.",
+    "tabs": "Saved items",
+    "questions": "Questions ({n})",
+    "topics": "Topics ({n})",
+    "emptyQuestions": "No saved questions yet",
+    "emptyQuestionsHint": "Tap the bookmark on any question in a review to save it here.",
+    "browsePapers": "Browse past papers",
+    "emptyTopics": "No saved topics yet",
+    "browseStudy": "Browse study topics"
+  },
+  "profile": {
+    "title": "Profile & settings",
+    "subtitle": "Manage your details, plan and preferences.",
+    "signedOut": {
+      "title": "You're not signed in",
+      "desc": "Log in or create a free account to manage your profile.",
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "details": "Your details",
+    "name": "Full name",
+    "email": "Email",
+    "googleAccount": "Signed in with Google.",
+    "emailFixed": "Contact support to change your email.",
+    "program": "Program",
+    "targetDate": "Test date",
+    "save": "Save changes",
+    "savedMsg": "Saved",
+    "plan": "Plan",
+    "premium": "Premium",
+    "free": "Free",
+    "renews": "Renews on {date}",
+    "upgradeHint": "Unlock every past paper, unlimited quizzes and full analytics.",
+    "upgrade": "Upgrade",
+    "preferences": "Preferences",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": "Language",
+    "comingSoon": "coming soon",
+    "account": "Account",
+    "logout": "Log out",
+    "reset": "Reset saved data",
+    "resetTitle": "Reset all saved data?",
+    "resetDesc": "This removes your account, test history and bookmarks from this browser.",
+    "cancel": "Cancel",
+    "resetConfirm": "Reset"
+  },
+  "pricingPage": {
+    "metaTitle": "Pricing",
+    "title": "Simple pricing for every student",
+    "subtitle": "Start free. Upgrade any time with bKash or Nagad.",
+    "best": "Best value",
+    "free": {
+      "name": "Free",
+      "price": "৳0",
+      "period": "forever",
+      "note": "",
+      "f1": "One full past paper per program",
+      "f2": "All study notes and formula sheets",
+      "f3": "3 topic quizzes a day",
+      "cta": "Create free account"
+    },
+    "monthly": {
+      "name": "Premium monthly",
+      "price": "৳299",
+      "period": "per month",
+      "note": "Cancel anytime",
+      "f1": "Every past paper, BBA and MBA",
+      "f2": "Unlimited topic quizzes and mocks",
+      "f3": "Full analytics and weak-topic drills",
+      "cta": "Choose monthly"
+    },
+    "halfyear": {
+      "name": "Premium 6 months",
+      "price": "৳1,499",
+      "period": "for 6 months",
+      "note": "Save 16% vs monthly",
+      "f1": "Everything in monthly",
+      "f2": "Covers a full preparation season",
+      "f3": "One payment, no renewals to track",
+      "cta": "Choose 6 months"
+    },
+    "payNote": "Prices in Bangladeshi Taka. Pay securely with bKash or Nagad.",
+    "compare": "Compare plans",
+    "feature": "Feature",
+    "premium": "Premium",
+    "rows": {
+      "r1": "Past papers",
+      "r1free": "1 per program",
+      "r2": "Study notes & formulas",
+      "r3": "Topic quizzes",
+      "r3free": "3 a day",
+      "r4": "Full timed mock tests",
+      "r5": "Detailed analytics",
+      "r6": "Bangla explanations"
+    },
+    "yes": "Included",
+    "no": "Not included"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "method": "Payment method",
+    "secure": "You'll approve the payment in {method}. We never see your PIN.",
+    "pay": "Pay {price} with {method}",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "changePlan": "Change plan",
+    "success": {
+      "title": "You're Premium!",
+      "desc": "Your plan is active until {date}.",
+      "cta": "Go to dashboard"
+    },
+    "signIn": {
+      "title": "Sign in to upgrade",
+      "desc": "Create a free account or log in first, then choose your plan.",
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "demo": {
+      "title": "Preview payment",
+      "desc": "In the live app you'll be sent to {method} to approve this payment. In this preview, no money is charged.",
+      "cancel": "Cancel",
+      "confirm": "Simulate successful payment"
+    }
+  },
+  "pages": {
+    "about": {
+      "title": "About IBA Winners",
+      "intro": "IBA Winners helps students in Bangladesh prepare for the IBA BBA and MBA admission tests with real past papers and clear solutions.",
+      "sections": [
+        {
+          "h": "What we do",
+          "p": "We turn previous IBA admission tests into an exam-like practice experience: the same sections, timing and negative marking, with a worked solution for every question."
+        },
+        {
+          "h": "Why it helps",
+          "p": "Every question is tagged by topic, so you can see exactly where you lose marks and study those topics first instead of re-reading everything."
+        },
+        {
+          "h": "Independent",
+          "p": "IBA Winners is an independent preparation platform and is not affiliated with the Institute of Business Administration, University of Dhaka."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "Questions, feedback or found an error in a solution? We'd love to hear from you.",
+      "sections": [
+        {
+          "h": "Email",
+          "p": "support@ibawinners.com (placeholder address, replace before launch)"
+        },
+        {
+          "h": "Report a question",
+          "p": "If a question or explanation looks wrong, note the paper and question number and email us. We review every report."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "Draft for review. Replace with a reviewed policy before launch.",
+      "sections": [
+        {
+          "h": "What we collect",
+          "p": "Your name, email, program and the answers you submit, so we can show your progress and results."
+        },
+        {
+          "h": "How we use it",
+          "p": "To run your account, personalise practice and improve our questions. We do not sell your data."
+        },
+        {
+          "h": "Payments",
+          "p": "Payments are processed by bKash or Nagad. We never receive your PIN or full account details."
+        },
+        {
+          "h": "Your choices",
+          "p": "You can update your details or ask us to delete your account at any time."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "Draft for review. Replace with reviewed terms before launch.",
+      "sections": [
+        {
+          "h": "Your account",
+          "p": "Keep your login details private. One account is for one student."
+        },
+        {
+          "h": "Subscriptions",
+          "p": "Premium gives access for the period you paid for. Plans do not renew automatically unless stated."
+        },
+        {
+          "h": "Content",
+          "p": "Solutions and study notes are for personal preparation and may not be redistributed."
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has moved.",
+    "back": "Back to home"
+  }
+}

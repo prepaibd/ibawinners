@@ -1,0 +1,145 @@
+"use client";
+import { Check, Crown, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { formatDate } from "@/lib/format";
+import { useNav } from "@/lib/nav";
+import { actions, useAppState, useHydrated } from "@/lib/store/app-store";
+import { cn } from "@/lib/utils";
+import type { Program } from "@/types/content";
+
+const inputCls = "h-12 w-full rounded-lg border border-border bg-surface px-3.5 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:bg-surface-2 disabled:text-muted";
+
+export function ProfileView() {
+  const t = useTranslations("profile");
+  const hydrated = useHydrated();
+  const user = useAppState((s) => s.user);
+  const { theme, setTheme } = useTheme();
+  const nav = useNav();
+  const [savedMsg, setSavedMsg] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!hydrated) return <div className="h-96 animate-pulse rounded-xl bg-surface-2" />;
+  if (!user)
+    return (
+      <Card className="mx-auto max-w-lg p-8 text-center">
+        <h2 className="text-xl font-bold">{t("signedOut.title")}</h2>
+        <p className="mt-2 text-muted">{t("signedOut.desc")}</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link href="/login" className={buttonVariants({ variant: "outline" })}>{t("signedOut.login")}</Link>
+          <Link href="/signup" className={buttonVariants()}>{t("signedOut.signup")}</Link>
+        </div>
+      </Card>
+    );
+
+  const onSave = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    actions.updateUser({
+      name: String(fd.get("name") || user.name).trim(),
+      program: (fd.get("program") as Program) || user.program,
+      targetDate: String(fd.get("targetDate") || "") || undefined,
+    });
+    setSavedMsg(true);
+    setTimeout(() => setSavedMsg(false), 2500);
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-lg font-bold">{t("details")}</h2>
+        <form onSubmit={onSave} className="mt-4 space-y-4">
+          <div>
+            <label htmlFor="p-name" className="mb-1.5 block text-sm font-semibold">{t("name")}</label>
+            <input id="p-name" name="name" defaultValue={user.name} autoComplete="name" className={inputCls} />
+          </div>
+          <div>
+            <label htmlFor="p-email" className="mb-1.5 block text-sm font-semibold">{t("email")}</label>
+            <input id="p-email" defaultValue={user.email} disabled className={inputCls} />
+            <p className="mt-1 text-xs text-muted">{user.authProvider === "google" ? t("googleAccount") : t("emailFixed")}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="p-program" className="mb-1.5 block text-sm font-semibold">{t("program")}</label>
+              <select id="p-program" name="program" defaultValue={user.program} className={inputCls}>
+                <option value="bba">BBA</option>
+                <option value="mba">MBA</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="p-date" className="mb-1.5 block text-sm font-semibold">{t("targetDate")}</label>
+              <input id="p-date" name="targetDate" type="date" defaultValue={user.targetDate ?? ""} className={inputCls} />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button type="submit">{t("save")}</Button>
+            {savedMsg && <span role="status" className="inline-flex items-center gap-1 text-sm text-success"><Check className="size-4" />{t("savedMsg")}</span>}
+          </div>
+        </form>
+      </Card>
+
+      <div className="space-y-6">
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold">{t("plan")}</h2>
+          {user.plan === "premium" ? (
+            <div className="mt-3">
+              <Badge tone="accent"><Crown className="size-3" />{t("premium")}</Badge>
+              {user.planRenewsAt && <p className="mt-2 text-sm text-muted">{t("renews", { date: formatDate(user.planRenewsAt) })}</p>}
+            </div>
+          ) : (
+            <div className="mt-3">
+              <Badge tone="neutral">{t("free")}</Badge>
+              <p className="mt-2 text-sm text-muted">{t("upgradeHint")}</p>
+              <Link href="/pricing" className={buttonVariants({ variant: "accent", size: "sm", className: "mt-3" })}><Crown /> {t("upgrade")}</Link>
+            </div>
+          )}
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold">{t("preferences")}</h2>
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-sm font-semibold">{t("theme")}</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {([["light", Sun], ["dark", Moon], ["system", Monitor]] as const).map(([k, Icon]) => (
+                <label key={k} className={cn("flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring", mounted && theme === k ? "border-primary bg-primary-tint text-primary" : "border-border")}>
+                  <input type="radio" name="theme" value={k} checked={mounted && theme === k} onChange={() => setTheme(k)} className="sr-only" />
+                  <Icon className="size-4" aria-hidden="true" /> {t(`themes.${k}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-4">
+            <label htmlFor="p-lang" className="mb-2 block text-sm font-semibold">{t("language")}</label>
+            <select id="p-lang" className={inputCls} defaultValue="en">
+              <option value="en">English</option>
+              <option value="bn" disabled>বাংলা ({t("comingSoon")})</option>
+            </select>
+          </div>
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold">{t("account")}</h2>
+          <div className="mt-4 flex flex-col gap-2">
+            <Button variant="outline" onClick={() => { actions.signOut(); nav("/"); }}><LogOut /> {t("logout")}</Button>
+            <Button variant="ghost" className="text-error" onClick={() => setConfirmReset(true)}>{t("reset")}</Button>
+          </div>
+        </Card>
+      </div>
+
+      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title={t("resetTitle")} description={t("resetDesc")}>
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="outline" onClick={() => setConfirmReset(false)}>{t("cancel")}</Button>
+          <Button className="bg-error text-white hover:bg-error/90 dark:text-background" onClick={() => { actions.resetAll(); setConfirmReset(false); nav("/"); }}>{t("resetConfirm")}</Button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

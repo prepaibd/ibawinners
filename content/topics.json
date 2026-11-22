@@ -1,0 +1,31 @@
+[
+  { "id": "idioms", "subject": "english", "name": { "en": "Idioms & Phrasal Verbs", "bn": "বাগধারা ও ফ্রেজাল ভার্ব" }, "aliases": ["Idioms & Phrasal Verbs"] },
+  { "id": "tenses", "subject": "english", "name": { "en": "Tenses & Verb Forms", "bn": "কাল ও ক্রিয়ার রূপ" }, "aliases": ["Tenses & Verb Forms"] },
+  { "id": "pronouns-modifiers", "subject": "english", "name": { "en": "Pronouns & Modifiers", "bn": "সর্বনাম ও মডিফায়ার" }, "aliases": ["Pronouns & Modifiers"] },
+  { "id": "sv-agreement", "subject": "english", "name": { "en": "Subject-Verb Agreement", "bn": "কর্তা-ক্রিয়ার মিল" }, "aliases": ["Subject-Verb Agreement"] },
+  { "id": "vocab-context", "subject": "english", "name": { "en": "Vocabulary in Context", "bn": "প্রসঙ্গে শব্দের ব্যবহার" }, "aliases": ["Vocabulary in Context (fill-blank / word choice)"] },
+  { "id": "parallelism", "subject": "english", "name": { "en": "Parallelism & Sentence Structure", "bn": "সমান্তরাল গঠন ও বাক্য কাঠামো" }, "aliases": ["Parallelism & Sentence Structure"] },
+  { "id": "prepositions", "subject": "english", "name": { "en": "Prepositions", "bn": "প্রিপজিশন" }, "aliases": ["Prepositions"] },
+  { "id": "word-usage", "subject": "english", "name": { "en": "Word Usage & Word Forms", "bn": "শব্দের ব্যবহার ও রূপ" }, "aliases": ["Word Usage (word-substitution)"] },
+  { "id": "rc-tone-purpose", "subject": "english", "name": { "en": "Reading: Tone & Purpose", "bn": "রিডিং: সুর ও উদ্দেশ্য" }, "aliases": ["RC - Tone & Purpose"] },
+  { "id": "rc-detail", "subject": "english", "name": { "en": "Reading: Detail", "bn": "রিডিং: তথ্য" }, "aliases": ["RC - Detail"] },
+  { "id": "rc-vocabulary", "subject": "english", "name": { "en": "Reading: Vocabulary", "bn": "রিডিং: শব্দার্থ" }, "aliases": ["RC - Vocabulary"] },
+  { "id": "rc-inference", "subject": "english", "name": { "en": "Reading: Inference", "bn": "রিডিং: অনুমান" }, "aliases": ["RC - Inference"] },
+
+  { "id": "time-work-speed", "subject": "math", "name": { "en": "Time, Work, Speed & Distance", "bn": "সময়, কাজ, গতি ও দূরত্ব" }, "aliases": ["Time, Work, Speed & Distance"] },
+  { "id": "percent-profit", "subject": "math", "name": { "en": "Percentage & Profit/Loss", "bn": "শতকরা ও লাভ-ক্ষতি" }, "aliases": ["Percentage & Profit/Loss"] },
+  { "id": "number-properties", "subject": "math", "name": { "en": "Number Properties", "bn": "সংখ্যার ধর্ম" }, "aliases": ["Number Properties (primes, divisibility, remainders, integers)"] },
+  { "id": "ratio-mixture", "subject": "math", "name": { "en": "Ratio, Proportion & Mixture", "bn": "অনুপাত, সমানুপাত ও মিশ্রণ" }, "aliases": ["Ratio, Proportion & Mixture"] },
+  { "id": "probability", "subject": "math", "name": { "en": "Permutation, Combination & Probability", "bn": "বিন্যাস, সমাবেশ ও সম্ভাবনা" }, "aliases": ["Permutation, Combination & Probability"] },
+  { "id": "sets", "subject": "math", "name": { "en": "Sets & Venn Diagrams", "bn": "সেট ও ভেনচিত্র" }, "aliases": ["Sets & Venn Diagrams"] },
+  { "id": "word-problems", "subject": "math", "name": { "en": "Age & Number Word Problems", "bn": "বয়স ও সংখ্যার সমস্যা" }, "aliases": ["Age & Number Word Problems"] },
+  { "id": "exponents-roots", "subject": "math", "name": { "en": "Exponents, Roots & Surds", "bn": "সূচক, মূল ও করণী" }, "aliases": ["Exponents, Roots & Surds"] },
+  { "id": "inequalities-abs", "subject": "math", "name": { "en": "Inequalities & Absolute Value", "bn": "অসমতা ও পরমমান" }, "aliases": ["Inequalities & Absolute Value"] },
+
+  { "id": "ordering", "subject": "analytical", "name": { "en": "Ordering & Arrangement", "bn": "ক্রম ও বিন্যাস" }, "aliases": [] },
+  { "id": "grouping", "subject": "analytical", "name": { "en": "Grouping & Selection", "bn": "দলগঠন ও নির্বাচন" }, "aliases": ["Grouping & Selection"] },
+  { "id": "networks-routes", "subject": "analytical", "name": { "en": "Networks & Routes", "bn": "নেটওয়ার্ক ও পথ" }, "aliases": ["Network / Route"] },
+
+  { "id": "personal-narrative", "subject": "writing", "name": { "en": "Personal Narrative", "bn": "ব্যক্তিগত বর্ণনা" }, "aliases": ["Personal Narrative"] },
+  { "id": "formal-letter", "subject": "writing", "name": { "en": "Letters & Formal Writing", "bn": "চিঠি ও আনুষ্ঠানিক লেখা" }, "aliases": ["Letter & Formal Writing"] }
+]

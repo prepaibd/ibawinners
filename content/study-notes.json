@@ -1,0 +1,255 @@
+{
+  "_doc": "Study notes per concept id (see concepts.json). Text may contain $LaTeX$. Add a \"bn\" field beside any \"en\" to localize.",
+  "notes": {
+    "work": {
+      "summary": { "en": "Turn every worker into a rate: the fraction of the job done per hour. Rates add when people work together." },
+      "points": [
+        { "en": "Rate $= \\frac{1}{t}$ of the job per hour if one person needs $t$ hours." },
+        { "en": "Together: $\\frac{1}{T} = \\frac{1}{a} + \\frac{1}{b}$." },
+        { "en": "Work done $=$ rate $\\times$ time; remaining work $= 1 -$ work done." },
+        { "en": "Worker-minutes: total work $=$ workers $\\times$ time per worker when everyone works at the same rate." }
+      ],
+      "tip": { "en": "Convert all times to the same unit (minutes or hours) before you add rates." }
+    },
+    "speed": {
+      "summary": { "en": "Distance, speed and time are linked by one formula. Average speed is total distance over total time, never the average of the speeds." },
+      "points": [
+        { "en": "Distance $=$ speed $\\times$ time." },
+        { "en": "Average speed $= \\frac{\\text{total distance}}{\\text{total time}}$." },
+        { "en": "Same distance at speeds $a$ and $b$: average $= \\frac{2ab}{a+b}$." },
+        { "en": "Same time: distance is proportional to speed, so the extra distance $=$ (speed difference) $\\times$ time." }
+      ],
+      "tip": { "en": "For \"what fraction of the time\" questions, use a weighted average: $20t + 60(1-t) = 30$." }
+    },
+    "pct-change": {
+      "summary": { "en": "A percentage is always \"of\" a base. Most mistakes come from using the wrong base." },
+      "points": [
+        { "en": "Percentage change $= \\frac{\\text{new} - \\text{old}}{\\text{old}} \\times 100$." },
+        { "en": "\"A is $x\\%$ more than B\" means $A = B\\left(1 + \\frac{x}{100}\\right)$." },
+        { "en": "Successive changes multiply: $+20\\%$ then $-20\\%$ gives $1.2 \\times 0.8 = 0.96$, a $4\\%$ fall." }
+      ],
+      "tip": { "en": "Take the base as 100. \"How much more is C than A?\" divides by A." }
+    },
+    "profit-loss": {
+      "summary": { "en": "Profit and loss are percentages of the cost price (CP). Discounts are percentages of the marked price (MP)." },
+      "points": [
+        { "en": "Profit $\\% = \\frac{SP - CP}{CP} \\times 100$." },
+        { "en": "$SP = CP\\left(1 + \\frac{p}{100}\\right)$ for profit $p\\%$, or $CP\\left(1 - \\frac{l}{100}\\right)$ for loss $l\\%$." },
+        { "en": "After a discount $d\\%$: $SP = MP\\left(1 - \\frac{d}{100}\\right)$." },
+        { "en": "Two articles together: compare total SP with total CP. Never average the two percentages." }
+      ],
+      "tip": { "en": "Link MP and CP first (e.g. $0.8\\,MP = 0.88\\,CP$), then answer the new case." }
+    },
+    "ratio": {
+      "summary": { "en": "Write the quantities in a ratio as multiples of one unknown." },
+      "points": [
+        { "en": "$a : b$ means the amounts are $ak$ and $bk$." },
+        { "en": "\"The ratio is 4\" means $4 : 1$." },
+        { "en": "Adding the same amount to both terms changes the ratio: solve $\\frac{a+m}{b+m} = \\frac{p}{q}$." }
+      ],
+      "tip": { "en": "A ratio plus one actual difference or total is enough to find every amount." }
+    },
+    "algebra": {
+      "summary": { "en": "Translate the words into equations, one unknown per quantity, then solve." },
+      "points": [
+        { "en": "\"$\\frac{3}{4}$ of the marbles $=$ $\\frac{1}{3}$ of the capacity\" gives $\\frac{3}{4}M = \\frac{1}{3}C$." },
+        { "en": "Two unknowns need two independent equations." },
+        { "en": "Plug your answer back into the original words to check it." }
+      ],
+      "tip": { "en": "When stuck, test the answer options in the equation; it is often faster." }
+    },
+    "numprop": {
+      "summary": { "en": "Divisibility, primes, LCM and remainders appear in almost every IBA math section." },
+      "points": [
+        { "en": "Divisible by 3 or 9: digit sum divisible by 3 or 9. By 4: last two digits divisible by 4." },
+        { "en": "A perfect square has even powers of every prime: $1152 = 2^7 \\cdot 3^2$ needs one more 2." },
+        { "en": "\"When will they meet again?\" means the LCM." },
+        { "en": "Division with remainder: $N = dq + r$ with $0 \\le r < d$." },
+        { "en": "Of two consecutive integers one is even; of three, one is a multiple of 3." }
+      ],
+      "tip": { "en": "For \"must be divisible\" questions, try small values; one counterexample removes an option." }
+    },
+    "exponents": {
+      "summary": { "en": "Use the exponent laws to rewrite everything with the same base." },
+      "points": [
+        { "en": "$a^m \\cdot a^n = a^{m+n}$, $\\;(a^m)^n = a^{mn}$, $\\;a^{-n} = \\frac{1}{a^n}$." },
+        { "en": "Factor out the smallest power: $4^{10} + 4^{11} = 4^{10}(1 + 4)$." },
+        { "en": "Write decimals as powers of ten: $0.005 = 5 \\times 10^{-3}$." },
+        { "en": "A square ending in 1 has a root ending in 1 or 9." }
+      ],
+      "tip": { "en": "Bracket the root between two easy squares, e.g. $340^2 = 115{,}600$." }
+    },
+    "abs-ineq": {
+      "summary": { "en": "Absolute values are never negative, and inequalities flip when you multiply by a negative." },
+      "points": [
+        { "en": "$|x| \\ge 0$, so $|x - y| = y - x$ forces $x \\le y$." },
+        { "en": "For $0 < x < 1$: $x^2 < x$ and $\\frac{1}{x} > 1$." },
+        { "en": "$x^4 < x^2$ means $0 < x^2 < 1$, i.e. $-1 < x < 1$ and $x \\ne 0$." }
+      ],
+      "tip": { "en": "Test a positive, a negative and a fraction to see which statements must hold." }
+    },
+    "probability": {
+      "summary": { "en": "Probability is favourable outcomes over all outcomes. Count with combinations when order does not matter." },
+      "points": [
+        { "en": "$P = \\frac{\\text{favourable}}{\\text{total}}$." },
+        { "en": "$\\binom{n}{r} = \\frac{n!}{r!\\,(n-r)!}$." },
+        { "en": "Without replacement, multiply step by step: $\\frac{8}{15} \\times \\frac{7}{14}$." }
+      ],
+      "tip": { "en": "Check whether the question picks with or without replacement." }
+    },
+    "sets": {
+      "summary": { "en": "For two overlapping groups, add both and subtract the overlap once." },
+      "points": [
+        { "en": "$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$." },
+        { "en": "Only A $= n(A) - n(A \\cap B)$." },
+        { "en": "Neither $=$ total $- n(A \\cup B)$." }
+      ],
+      "tip": { "en": "Draw two circles and fill in the overlap first." }
+    },
+    "ds-method": {
+      "summary": { "en": "Data sufficiency asks whether you could answer, not what the answer is." },
+      "points": [
+        { "en": "A: statement 1 alone works. B: statement 2 alone works. C: only both together. D: each alone. E: not even together." },
+        { "en": "Check statement 1 alone, then 2 alone, then both together only if needed." },
+        { "en": "A definite \"No\" also counts as sufficient." }
+      ],
+      "tip": { "en": "Look for two values that fit the statements but give different answers; that proves insufficiency." }
+    },
+    "puzzle-method": {
+      "summary": { "en": "Analytical puzzles reward a clean diagram and fixed rules applied first." },
+      "points": [
+        { "en": "Write each rule in shorthand (e.g. M → stand 1; T ⇒ P adjacent)." },
+        { "en": "Draw the slots, groups or map once, then reuse it for every question." },
+        { "en": "\"Must be true\": look for what is forced. \"Could be true\": test each option." },
+        { "en": "Route puzzles: draw arrows for one-way roads and look for towns with a single connection." }
+      ],
+      "tip": { "en": "For \"which is acceptable\", eliminate options rule by rule rather than building a full solution." }
+    },
+    "idiom": {
+      "summary": { "en": "Idiom questions test fixed expressions. Read the whole sentence for meaning, then match the idiom." },
+      "points": [
+        { "en": "at an impasse: stuck with no progress" },
+        { "en": "steal someone's thunder: take credit for their work or idea" },
+        { "en": "a penny for your thoughts: what are you thinking?" },
+        { "en": "jump on the bandwagon: follow a popular trend" },
+        { "en": "to your heart's content: as much as you like" },
+        { "en": "much to the surprise of: very surprisingly for" }
+      ],
+      "tip": { "en": "Watch for small changes: \"the last straw\", not \"at last straw\"." }
+    },
+    "tense": {
+      "summary": { "en": "Keep tenses consistent with the time each action happens." },
+      "points": [
+        { "en": "Present perfect for something that started in the past and continues: \"has been known as\"." },
+        { "en": "Past perfect for the earlier of two past actions." },
+        { "en": "Reported speech moves back one step: \"will\" → \"would\"." }
+      ]
+    },
+    "modal": {
+      "summary": { "en": "In reported or past contexts, modals shift to their past forms." },
+      "points": [
+        { "en": "will → would, can → could, may → might." },
+        { "en": "\"They were asked how the merger would influence...\"" }
+      ]
+    },
+    "dangling": {
+      "summary": { "en": "An opening phrase must describe the subject that comes right after the comma." },
+      "points": [
+        { "en": "Wrong: \"To apply for sick leave, a doctor must provide proof.\" (the doctor isn't applying)" },
+        { "en": "Right: \"To apply for sick leave, he has to provide proof from a doctor.\"" }
+      ],
+      "tip": { "en": "Ask: who is doing the action in the opening phrase? That person must be the subject." }
+    },
+    "gerund": {
+      "summary": { "en": "Participle phrases (-ing / having + past participle) describe the subject of the main clause." },
+      "points": [
+        { "en": "\"Having been rejected several times, she...\": perfect participle, passive." },
+        { "en": "\"Standing bewildered in the crowd, the child...\" describes the child." }
+      ]
+    },
+    "sv-agree": {
+      "summary": { "en": "The verb agrees with its real subject, not with nearby nouns." },
+      "points": [
+        { "en": "In formal English, none, each and either usually take a singular verb: \"none was\"." },
+        { "en": "Ignore phrases between subject and verb: \"The list of items is...\"." }
+      ]
+    },
+    "countable": {
+      "summary": { "en": "Use much with uncountable nouns and many with countable ones; some phrases with much are fixed." },
+      "points": [
+        { "en": "much water, many bottles" },
+        { "en": "Fixed: \"much to the surprise of everyone\"" }
+      ]
+    },
+    "prep-verb": {
+      "summary": { "en": "Many verbs and phrases take a fixed preposition." },
+      "points": [
+        { "en": "congratulate someone on, approve of, pay heed to" },
+        { "en": "in search of (not \"in search for\"), insist on, accuse of" }
+      ]
+    },
+    "prep-noun": {
+      "summary": { "en": "Nouns also pair with fixed prepositions." },
+      "points": [
+        { "en": "exports of goods, demand for, interest in, solution to" }
+      ]
+    },
+    "confusable": {
+      "summary": { "en": "Some word pairs look alike but mean different things." },
+      "points": [
+        { "en": "economic (about the economy) vs economical (thrifty)" },
+        { "en": "elders (older people, noun) vs older (comparative adjective)" },
+        { "en": "affect (verb) vs effect (noun)" }
+      ]
+    },
+    "vocab": {
+      "summary": { "en": "Collocations are words that naturally go together." },
+      "points": [
+        { "en": "stricken with grief, pay heed, make a decision, heavy rain" }
+      ],
+      "tip": { "en": "If two options seem correct, pick the natural pairing a native writer would use." }
+    },
+    "parallel": {
+      "summary": { "en": "Items joined by and, or or but must have the same grammatical form." },
+      "points": [
+        { "en": "Wrong: \"making fun of everything and chaos creation\"" },
+        { "en": "Right: \"making fun of everything and creating chaos\"" }
+      ]
+    },
+    "pronoun": {
+      "summary": { "en": "Choose the relative pronoun by what it refers to." },
+      "points": [
+        { "en": "who for people, which for things, that for restrictive clauses" },
+        { "en": "\"those who matter\", not \"those which matter\"" }
+      ]
+    },
+    "word-form": {
+      "summary": { "en": "Word-form questions test derived words: nouns, verbs and adjectives built from one root." },
+      "points": [
+        { "en": "machine → machinery, machinate; agony → agonies, agonize (not agonyze)" },
+        { "en": "human → humane, inhumane, inhuman, humanly" },
+        { "en": "rational → rationale, rationalize, rationalization" }
+      ],
+      "tip": { "en": "Check spelling carefully; a single wrong letter makes the form incorrect." }
+    },
+    "rc-method": {
+      "summary": { "en": "Reading questions reward going back to the text rather than answering from memory." },
+      "points": [
+        { "en": "Detail: find the exact sentence the question refers to." },
+        { "en": "Inference: the answer must be supported by clues in the passage." },
+        { "en": "Vocabulary in context: replace the word with each option and reread." },
+        { "en": "Tone or purpose: ask why the author chose that word or repetition." }
+      ],
+      "tip": { "en": "Eliminate options that are true in general but not stated or implied in the passage." }
+    },
+    "essay": {
+      "summary": { "en": "IBA writing tasks reward clear structure, specific detail and correct format." },
+      "points": [
+        { "en": "Essay: introduction, two or three focused body paragraphs, short conclusion." },
+        { "en": "Personal narrative: situation, why it was hard, how you decided, what you learned." },
+        { "en": "Formal letter: addresses, date, subject line, salutation, body, \"Yours faithfully\", name." }
+      ],
+      "tip": { "en": "Spend two minutes planning before writing; a clear outline saves time." }
+    }
+  }
+}

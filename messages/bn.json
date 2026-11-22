@@ -1,0 +1,22 @@
+{
+  "_doc": "Bangla UI strings. Started with navigation; complete the rest by mirroring en.json, then add \"bn\" to locales in src/i18n/routing.ts.",
+  "common": {
+    "darkMode": "ডার্ক মোড চালু করুন",
+    "lightMode": "লাইট মোড চালু করুন",
+    "skipToContent": "মূল অংশে যান",
+    "comingSoon": "শীঘ্রই আসছে",
+    "free": "ফ্রি",
+    "premium": "প্রিমিয়াম"
+  },
+  "nav": {
+    "main": "প্রধান",
+    "pastPapers": "বিগত প্রশ্ন",
+    "study": "স্টাডি ম্যাটেরিয়াল",
+    "practice": "অনুশীলন",
+    "pricing": "মূল্য",
+    "login": "লগ ইন",
+    "signup": "ফ্রি সাইন আপ",
+    "openMenu": "মেনু খুলুন",
+    "closeMenu": "মেনু বন্ধ করুন"
+  }
+}

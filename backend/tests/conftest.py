@@ -22,6 +22,9 @@ os.environ["JWT_SECRET"] = "test-jwt-secret-test-jwt-secret-0123"
 os.environ["SESSION_SECRET"] = "test-session-secret-test-session-0123"
 os.environ["FRONTEND_URL"] = "http://localhost:3000"
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:3000"
+# Ask AI tests mock app.services.gemini.generate; this only makes the feature "configured".
+os.environ["GEMINI_API_KEY"] = "test-gemini-key"
+os.environ["GEMINI_MODEL"] = "test-model"
 
 from alembic.config import Config  # noqa: E402
 

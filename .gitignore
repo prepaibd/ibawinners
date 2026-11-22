@@ -18,3 +18,6 @@ __pycache__
 !.env.example
 
 .DS_Store
+
+# Re-created by `next dev` (Next.js agent hints); not project code
+frontend/AGENTS.md

@@ -31,6 +31,17 @@ class Settings(BaseSettings):
     smtp_starttls: bool = False
     email_from: str = "IBA Winners <no-reply@ibawinners.local>"
 
+    # Ask AI (Gemini). Empty key = the feature reports itself unavailable.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_sec: float = 30.0
+    # Typed follow-up messages per user per day (UTC). Starter chips are cached and don't count.
+    ai_free_daily_messages: int = 5
+    ai_premium_daily_messages: int = 60
+    # Safety cap on fresh (uncached) chip generations per user per day, against abuse.
+    ai_free_daily_generations: int = 40
+    ai_premium_daily_generations: int = 300
+
     rate_limit_enabled: bool = True
     log_level: str = Field(default="INFO")
 

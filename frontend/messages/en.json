@@ -200,7 +200,8 @@
       "study": "Study",
       "progress": "Progress",
       "saved": "Saved",
-      "profile": "Profile"
+      "profile": "Profile",
+      "tutor": "AI Tutor"
     },
     "userMenu": {
       "login": "Log in",
@@ -208,7 +209,8 @@
       "premium": "Premium",
       "free": "Free plan",
       "profile": "Profile & settings",
-      "logout": "Log out"
+      "logout": "Log out",
+      "progress": "Progress"
     }
   },
   "auth": {
@@ -319,6 +321,12 @@
       "desc": "Your answers are saved and you can resume later, but the timer keeps running.",
       "stay": "Stay",
       "go": "Leave"
+    },
+    "locked": {
+      "title": "This is a premium paper",
+      "desc": "Upgrade to sit it as a timed test. You can still practise the first {n} questions for free.",
+      "cta": "See plans",
+      "preview": "Practise the free preview"
     }
   },
   "results": {
@@ -372,8 +380,11 @@
       "noExplanation": "Explanation coming soon.",
       "trick": "Quick trick",
       "trap": "Common trap",
-      "language": "Explanation language"
-    }
+      "language": "Explanation language",
+      "askAi": "Ask AI",
+      "report": "Report a problem"
+    },
+    "practiseMistakes": "Practise my mistakes ({n})"
   },
   "dashboard": {
     "morning": "Good morning",
@@ -442,12 +453,25 @@
       "marking": "Marking",
       "markingValue": "+{c} correct · {w} wrong"
     },
-    "startFull": "Start full test",
     "sectionsTitle": "Practise by section",
     "sectionsHint": "Each section gets its share of the paper's time.",
     "sectionN": "Section {n}",
     "sectionMeta": "{n} questions · {time}",
-    "practiseSection": "Practise this section"
+    "practiseSection": "Practise this section",
+    "actions": {
+      "test": {
+        "title": "Take timed test",
+        "desc": "Exam conditions · {time} · results at the end",
+        "locked": "Premium · unlock to sit this paper under exam conditions"
+      },
+      "practice": {
+        "title": "Practice & solve",
+        "desc": "No timer · check each answer · solutions · Ask AI",
+        "preview": "Free preview: first {n} questions with solutions and AI",
+        "notStarted": "Not started yet",
+        "progress": "Practice: {done}/{total} done · {correct} correct"
+      }
+    }
   },
   "practice": {
     "title": "Practice",
@@ -727,5 +751,224 @@
     "title": "Page not found",
     "desc": "The page you're looking for doesn't exist or has moved.",
     "back": "Back to home"
+  },
+  "solve": {
+    "badge": "Practice",
+    "exit": "Back to paper",
+    "back": "Back to paper",
+    "progress": "{done}/{total} done · {correct} correct",
+    "clock": {
+      "show": "Show time spent",
+      "hide": "Hide time spent"
+    },
+    "questionN": "Question {n}",
+    "questionOf": "Question {n} of {total}",
+    "report": "Report",
+    "passage": "Passage",
+    "essayLabel": "Your answer",
+    "essayPlaceholder": "Draft your answer here, then compare it with the model approach…",
+    "chooseAnswer": "Choose an answer",
+    "yourAnswer": "Your answer",
+    "check": "Check answer",
+    "showSolution": "Show solution",
+    "showApproach": "Show model approach",
+    "tryFirst": "Pick an answer first. You'll remember it better.",
+    "verdict": {
+      "correct": "Correct!",
+      "wrong": "Not quite. The answer is {answer}.",
+      "revealed": "The answer is {answer}.",
+      "unscored": "This question isn't scored. See the note below."
+    },
+    "solution": "Solution",
+    "approach": "Model approach",
+    "language": "Explanation language",
+    "noExplanation": "Explanation coming soon. Ask AI below for help in the meantime.",
+    "trick": "Quick trick",
+    "trap": "Common trap",
+    "askAi": "Ask AI",
+    "stillStuck": "Still not clear? Ask AI",
+    "askOwn": "Ask your own question",
+    "chips": {
+      "explain": "Explain step by step",
+      "why_wrong": "Why is my answer wrong?",
+      "shortcut": "Is there a shortcut?",
+      "similar": "Give me a similar question"
+    },
+    "tryAgain": "Try this question again",
+    "prev": "Previous",
+    "next": "Next",
+    "finish": "Finish",
+    "palette": {
+      "title": "Questions",
+      "open": "Open question list",
+      "item": "Question {n}, {state}",
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "revealed": "Revealed",
+      "done": "Revealed",
+      "picked": "Answer picked, not checked",
+      "todo": "Not tried",
+      "locked": "Locked"
+    },
+    "locked": {
+      "title": "That's the end of the free preview",
+      "desc": "Premium unlocks all {total} questions with solutions and AI help, plus the timed test. You've had {n} free.",
+      "cta": "See plans",
+      "backToStart": "Back to question 1"
+    },
+    "summary": {
+      "title": "Nice work",
+      "desc": "You've gone through {done} of {total} questions.",
+      "takeTest": "Now take the timed test",
+      "keepGoing": "Keep practising"
+    },
+    "reset": {
+      "cta": "Start over",
+      "title": "Start this practice over?",
+      "desc": "Your answers and progress for this practice will be cleared. Test results aren't affected.",
+      "cancel": "Cancel",
+      "confirm": "Start over"
+    },
+    "retry": {
+      "subtitle": "Your mistakes from the test on {date}",
+      "missingTitle": "That attempt isn't on this device",
+      "missingDesc": "Mistake practice uses the test result saved in this browser. Practise the whole paper instead.",
+      "fullPractice": "Practise the full paper",
+      "noneTitle": "Nothing to practise",
+      "noneDesc": "There are no questions here to practise."
+    }
+  },
+  "ai": {
+    "title": "Ask AI",
+    "language": "Reply language",
+    "clear": "Clear this chat",
+    "close": "Close",
+    "thinking": "AI is thinking",
+    "intro": {
+      "title": "Ask anything about this question",
+      "desc": "Start with a suggestion below, or type your own question. The AI knows the question, the options and our solution."
+    },
+    "chips": {
+      "explain": "Explain step by step",
+      "why_wrong": "Why is my answer wrong?",
+      "shortcut": "Is there a shortcut?",
+      "similar": "Give me a similar question"
+    },
+    "inputLabel": "Your question",
+    "placeholder": "Ask a follow-up…",
+    "send": "Send",
+    "retry": "Try again",
+    "left": "{n, plural, one {# typed message} other {# typed messages}} left today. Suggestions are always free.",
+    "disclaimer": "AI can make mistakes. Check it against the solution.",
+    "report": "Report",
+    "limit": {
+      "title": "You've used today's typed messages",
+      "free": "Suggestions above still work. Upgrade for more messages, or come back tomorrow.",
+      "premium": "Suggestions above still work. Your messages reset tomorrow.",
+      "upgrade": "See plans",
+      "freeNoChips": "Upgrade for more messages, or come back tomorrow. Question chats still answer suggestions for free.",
+      "premiumNoChips": "Your messages reset tomorrow. Question chats still answer suggestions for free."
+    },
+    "signIn": {
+      "title": "Sign in to ask AI",
+      "desc": "It's free. We need an account to keep your daily AI messages fair.",
+      "cta": "Sign in with Google"
+    },
+    "offline": {
+      "title": "Ask AI isn't available here",
+      "desc": "This preview build isn't connected to the server."
+    },
+    "errors": {
+      "not_configured": "Ask AI isn't available in this build.",
+      "not_authenticated": "Your session expired. Please sign in again.",
+      "ai_limit_reached": "You've used today's typed messages. Suggestions still work.",
+      "ai_busy": "You've asked a lot today. Please try again tomorrow.",
+      "ai_unavailable": "The AI isn't responding right now. Please try again.",
+      "ai_failed": "The AI couldn't answer that. Try rephrasing.",
+      "rate_limited": "Too many requests at once. Wait a moment and try again.",
+      "network": "Couldn't reach the server. Check your connection.",
+      "not_found": "This chat no longer exists."
+    },
+    "allChats": "All chats in AI Tutor",
+    "loading": "Loading chat"
+  },
+  "report": {
+    "title": "Report a problem",
+    "what": "What's wrong?",
+    "reasons": {
+      "wrong_answer": "The answer key looks wrong",
+      "unclear_solution": "The solution is unclear",
+      "typo": "Typo or missing text",
+      "ai_wrong": "The AI's answer was wrong",
+      "other": "Something else"
+    },
+    "note": "Details (optional)",
+    "notePlaceholder": "e.g. I think the answer is C because…",
+    "send": "Send report",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "error": "Couldn't send. Please try again.",
+    "signIn": "Sign in to send a report, so we can follow up if needed.",
+    "signInCta": "Sign in with Google",
+    "offline": "Reporting isn't available in this preview build.",
+    "thanks": {
+      "title": "Thanks for reporting",
+      "desc": "We'll check this question and fix it if needed."
+    }
+  },
+  "tutor": {
+    "title": "AI Tutor",
+    "subtitle": "Your chats about past-paper questions, and anything else about IBA preparation.",
+    "newChat": "New chat",
+    "filter": "Show chats",
+    "filters": {
+      "all": "All",
+      "question": "Questions",
+      "general": "General"
+    },
+    "listLabel": "Your chats",
+    "generalChat": "General chat",
+    "yesterday": "Yesterday",
+    "retry": "Retry",
+    "loadError": "Couldn't load your chats.",
+    "backToList": "Back to chats",
+    "empty": {
+      "all": "No chats yet. Start a new chat, or tap Ask AI on any question in practice.",
+      "question": "No question chats yet. Tap Ask AI on a question in practice or in your results.",
+      "general": "No general chats yet. Start one with New chat."
+    },
+    "notFound": {
+      "title": "Chat not found",
+      "desc": "It may have been deleted."
+    },
+    "welcome": {
+      "title": "Ask your IBA tutor",
+      "desc": "Pick a chat on the left, or start a new one about concepts, strategy or your study plan."
+    },
+    "general": {
+      "title": "What do you want to learn?",
+      "desc": "Ask about concepts, exam strategy, study plans or vocabulary. Try one of these:",
+      "countsNote": "Each message counts toward your daily AI messages.",
+      "placeholder": "Ask anything about IBA preparation…"
+    },
+    "starters": {
+      "plan": "Make me a 4-week study plan for the IBA MBA test",
+      "ds": "How do I solve data sufficiency questions quickly?",
+      "percent": "Explain percentage change with simple examples",
+      "vocab": "Give me 5 common IBA vocabulary words with example sentences"
+    },
+    "question": {
+      "show": "The question",
+      "open": "Open in practice",
+      "yours": "Your answer"
+    },
+    "delete": {
+      "cta": "Delete chat",
+      "title": "Delete this chat?",
+      "desc": "The conversation will be removed for good.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
   }
 }

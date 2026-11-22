@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Clock, FileText, PlayCircle, Scale } from "lucide-react";
+import { ChevronLeft, Clock, FileText, Scale } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { PaperActions } from "@/components/papers/paper-actions";
 import { BestScore } from "@/components/shared/best-score";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -62,11 +63,8 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
             </div>
           ))}
         </dl>
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <Link href={`/test/${full.id}`} className={buttonVariants({ size: "lg" })}>
-            <PlayCircle /> {t("startFull")}
-          </Link>
-          <BestScore testIds={[full.id]} />
+        <div className="mt-6">
+          <PaperActions testId={full.id} access={paper.access} durationMin={paper.durationMin} questionCount={full.questionIds.length} />
         </div>
       </Card>
 

@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { MathText } from "@/components/shared/math-text";
 import { getPaper, listTopics } from "@/lib/api/content";
+import type { AiContext } from "@/lib/api/ai";
 import type { TestDef } from "@/lib/api/tests";
 import { l } from "@/lib/localize";
 import type { OptionLabel, Paper, QuestionType } from "@/types/content";
@@ -35,7 +36,7 @@ export interface RunnerGroup {
 }
 
 export interface RunnerPayload {
-  test: { id: string; kind: TestDef["kind"]; title: string; subtitle: string; durationMin: number; marking: TestDef["marking"] };
+  test: { id: string; kind: TestDef["kind"]; title: string; subtitle: string; durationMin: number; marking: TestDef["marking"]; access: TestDef["access"]; paperId?: string };
   sections: { id: string; name: string; questionIds: string[] }[];
   groups: Record<string, RunnerGroup>;
   questions: RunnerQuestion[];
@@ -49,6 +50,8 @@ export interface ReviewQuestion extends RunnerQuestion {
   trap?: LNode;
   paperTitle: string;
   sectionName: string;
+  /** Plain-text context for Ask AI. Always English, so cached answers are shared across UI languages. */
+  ai: AiContext;
 }
 
 const node = (v?: { en: string; bn?: string } | null): LNode | undefined =>
@@ -117,10 +120,33 @@ export async function buildRunnerPayload(test: TestDef, locale: string): Promise
       subtitle: test.subtitle ? l(test.subtitle, locale) : "",
       durationMin: test.durationMin,
       marking: test.marking,
+      access: test.access,
+      ...(test.paperId ? { paperId: test.paperId } : {}),
     },
     sections,
     groups,
     questions,
+  };
+}
+
+export interface PracticePayload {
+  test: RunnerPayload["test"];
+  sections: RunnerPayload["sections"];
+  groups: Record<string, RunnerGroup>;
+  questions: ReviewQuestion[];
+}
+
+/** Untimed practice needs solutions up front, so it builds on the review questions. */
+export async function buildPracticePayload(test: TestDef, locale: string): Promise<PracticePayload> {
+  const runner = await buildRunnerPayload(test, locale);
+  const { questions } = await buildReviewQuestions(test.questionIds, locale);
+  // Keep the runner's section buckets (topic tests group everything under one).
+  const sectionOf = new Map(runner.questions.map((q) => [q.id, q.sectionId]));
+  return {
+    test: runner.test,
+    sections: runner.sections,
+    groups: runner.groups,
+    questions: questions.map((q) => ({ ...q, sectionId: sectionOf.get(q.id) ?? q.sectionId })),
   };
 }
 
@@ -132,6 +158,23 @@ export async function buildReviewQuestions(questionIds: string[], locale: string
     const paper = papers.get(rq.id.split(":")[0])!;
     const q = paper.questions[rq.id];
     const sec = paper.sectionsFull.find((s) => s.id === q.sectionId);
+    const group = paper.groups[q.groupId];
+    const ai: AiContext = {
+      questionId: q.id,
+      paperTitle: paper.title.en,
+      sectionName: sec?.name.en ?? "",
+      type: q.type,
+      instruction: group.instruction,
+      passage: group.stimulus.passage,
+      stem: q.stem,
+      options: (q.options.length ? q.options : group.sharedOptions ?? []).map((o) => ({ label: o.label, text: o.text })),
+      accepted: q.acceptedAnswers,
+      status: q.status,
+      statusReason: q.statusReason?.en ?? null,
+      explanation: q.solution.explanation?.en ?? null,
+      trick: q.solution.trick?.en ?? null,
+      trap: q.solution.trap?.en ?? null,
+    };
     return {
       ...rq,
       sectionId: q.sectionId,
@@ -142,6 +185,7 @@ export async function buildReviewQuestions(questionIds: string[], locale: string
       trap: node(q.solution.trap),
       paperTitle: l(paper.title, locale),
       sectionName: sec ? l(sec.name, locale) : "",
+      ai,
     };
   });
   return { questions, groups: base.groups };

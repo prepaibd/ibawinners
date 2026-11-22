@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, Crown, LogOut, UserRound } from "lucide-react";
+import { BarChart3, ChevronDown, Crown, LogOut, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -65,6 +65,9 @@ export function UserMenu() {
               {user.plan === "premium" ? t("premium") : t("free")}
             </p>
           </div>
+          <Link role="menuitem" href="/progress" className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-surface-2">
+            <BarChart3 className="size-4" aria-hidden="true" /> {t("progress")}
+          </Link>
           <Link role="menuitem" href="/profile" className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-surface-2">
             <UserRound className="size-4" aria-hidden="true" /> {t("profile")}
           </Link>

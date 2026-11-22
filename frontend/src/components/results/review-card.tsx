@@ -1,5 +1,5 @@
 "use client";
-import { Check, Lightbulb, Minus, TriangleAlert, X } from "lucide-react";
+import { Check, Flag, Lightbulb, Minus, Sparkles, TriangleAlert, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
@@ -26,6 +26,8 @@ export function ReviewCard({
   lang,
   showAttempt = true,
   defaultOpen,
+  onAskAi,
+  onReport,
 }: {
   q: ReviewQuestion;
   index?: number;
@@ -35,6 +37,9 @@ export function ReviewCard({
   lang: Lang;
   showAttempt?: boolean;
   defaultOpen?: boolean;
+  /** Shown as "Ask AI" / "Report" actions when provided. */
+  onAskAi?: () => void;
+  onReport?: () => void;
 }) {
   const t = useTranslations("results.review");
   const outcome = outcomeOf(q, chosen);
@@ -104,9 +109,21 @@ export function ReviewCard({
         </p>
       )}
 
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="mt-4 text-sm font-semibold text-primary hover:underline">
-        {open ? t("hideSolution") : t("showSolution")}
-      </button>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-sm font-semibold text-primary hover:underline">
+          {open ? t("hideSolution") : t("showSolution")}
+        </button>
+        {onAskAi && q.type !== "essay" && (
+          <button type="button" onClick={onAskAi} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+            <Sparkles className="size-4" aria-hidden="true" /> {t("askAi")}
+          </button>
+        )}
+        {onReport && (
+          <button type="button" onClick={onReport} className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground">
+            <Flag className="size-3.5" aria-hidden="true" /> {t("report")}
+          </button>
+        )}
+      </div>
       {open && (
         <div className="mt-3 space-y-3 border-t border-border pt-3">
           <div lang={lang === "bn" && q.explanation?.bn ? "bn" : "en"} className="leading-relaxed">{pick(q.explanation) ?? <span className="text-muted">{t("noExplanation")}</span>}</div>

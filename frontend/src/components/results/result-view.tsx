@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Clock, RotateCcw, Target } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Clock, RotateCcw, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +12,9 @@ import { accuracy } from "@/lib/scoring";
 import { useAppState, useHydrated } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
 import type { ReviewQuestion, RunnerGroup } from "@/components/exam/payload";
+import { LazyAskAiPanel } from "@/components/ai/lazy";
+import type { AskAiTarget } from "@/components/ai/chips";
+import { ReportDialog } from "@/components/ai/report-dialog";
 import { LangToggle, outcomeOf, ReviewCard, type Lang, type Outcome } from "./review-card";
 
 type Filter = "all" | "wrong" | "blank" | "flagged" | "correct";
@@ -42,6 +45,8 @@ export function ResultView({
   const [which, setWhich] = useState(0);
   const [filter, setFilter] = useState<Filter>("all");
   const [lang, setLang] = useState<Lang>("en");
+  const [ai, setAi] = useState<AskAiTarget | null>(null);
+  const [reportFor, setReportFor] = useState<{ id: string; title: string; reason?: "ai_wrong" } | null>(null);
   const attempt = mine[which];
 
   if (!hydrated) return <div className="h-96 animate-pulse rounded-xl bg-surface-2" />;
@@ -124,6 +129,11 @@ export function ResultView({
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href={`/test/${testId}`} className={buttonVariants({ variant: "outline" })}><RotateCcw /> {t("retake")}</Link>
+            {counts.wrong + counts.blank > 0 && (
+              <Link href={`/solve/${testId}?retry=${attempt.id}`} className={buttonVariants({ variant: "outline" })}>
+                <BookOpenCheck /> {t("practiseMistakes", { n: counts.wrong + counts.blank })}
+              </Link>
+            )}
             {weakest && (
               <Link href={`/test/topic-${weakest.id}`} className={buttonVariants()}>
                 <Target /> {t("practiseWeak", { topic: weakest.name })}
@@ -196,13 +206,35 @@ export function ResultView({
           <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">{t("noneInFilter")}</p>
         ) : (
           visible.map(({ q, i }) => (
-            <ReviewCard key={q.id} q={q} index={i + 1} group={groups[q.groupId]} chosen={attempt.answers[q.id]} essay={attempt.essays[q.id]} lang={lang} />
+            <ReviewCard
+              key={q.id}
+              q={q}
+              index={i + 1}
+              group={groups[q.groupId]}
+              chosen={attempt.answers[q.id]}
+              essay={attempt.essays[q.id]}
+              lang={lang}
+              onAskAi={() => setAi({ context: q.ai, title: `${t("review.q", { n: i + 1 })} · ${subtitle || title}`, chosen: attempt.answers[q.id] ?? null })}
+              onReport={() => setReportFor({ id: q.id, title: t("review.q", { n: i + 1 }) })}
+            />
           ))
         )}
         <div className="flex justify-center pt-2">
           <Link href="/dashboard" className={buttonVariants({ variant: "link" })}>{t("toDashboard")} <ArrowRight /></Link>
         </div>
       </section>
+
+      <LazyAskAiPanel
+        target={ai}
+        onClose={() => setAi(null)}
+        onReport={() => {
+          const id = ai?.context.questionId;
+          const ttl = ai?.title ?? "";
+          setAi(null);
+          if (id) setReportFor({ id, title: ttl, reason: "ai_wrong" });
+        }}
+      />
+      <ReportDialog questionId={reportFor?.id ?? null} title={reportFor?.title} defaultReason={reportFor?.reason} onClose={() => setReportFor(null)} />
     </div>
   );
 }

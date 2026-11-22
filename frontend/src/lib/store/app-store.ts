@@ -51,15 +51,34 @@ export interface BookmarkRecord {
   createdAt: string;
 }
 
+/** Practice (untimed) progress for one question. */
+export interface PracticeEntry {
+  chosen: OptionLabel | null;
+  essay?: string;
+  /** Unset until checked/revealed. "done" = an unscored question or essay whose solution was opened. */
+  result?: "correct" | "wrong" | "revealed" | "done";
+}
+
+/** A practice session, keyed by scope: a test id, or `retry-<attemptId>` for "practise my mistakes". */
+export interface PracticeSession {
+  scope: string;
+  testId: string;
+  current: number;
+  entries: Record<string, PracticeEntry>;
+  updatedAt: string;
+}
+
 export interface AppState {
   user: MockUser | null;
   attempts: AttemptRecord[];
   bookmarks: BookmarkRecord[];
   drafts: Record<string, Draft>;
+  practice: Record<string, PracticeSession>;
+  prefs: { showPracticeClock?: boolean };
 }
 
 const KEY = "iba-winners:v1";
-const INITIAL: AppState = { user: null, attempts: [], bookmarks: [], drafts: {} };
+const INITIAL: AppState = { user: null, attempts: [], bookmarks: [], drafts: {}, practice: {}, prefs: {} };
 
 let state: AppState = INITIAL;
 let loaded = false;
@@ -70,7 +89,11 @@ function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) state = { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) };
+    if (raw) {
+      // `aiThreads` was an early local-only chat store; chats now live on the server.
+      const { aiThreads: _legacy, ...saved } = JSON.parse(raw) as Partial<AppState> & { aiThreads?: unknown };
+      state = { ...INITIAL, ...saved };
+    }
   } catch {
     /* storage unavailable: keep in-memory state */
   }
@@ -180,6 +203,22 @@ export const actions = {
           : [{ id: uid(), itemType, itemId, createdAt: new Date().toISOString() }, ...s.bookmarks],
       };
     });
+  },
+  // PUT /practice/:scope (later)
+  practiceUpdate(scope: string, testId: string, fn: (p: PracticeSession) => PracticeSession) {
+    setState((s) => {
+      const prev = s.practice[scope] ?? { scope, testId, current: 0, entries: {}, updatedAt: "" };
+      return { ...s, practice: { ...s.practice, [scope]: { ...fn(prev), updatedAt: new Date().toISOString() } } };
+    });
+  },
+  practiceReset(scope: string) {
+    setState((s) => {
+      const { [scope]: _, ...rest } = s.practice;
+      return { ...s, practice: rest };
+    });
+  },
+  setPref(patch: Partial<AppState["prefs"]>) {
+    setState((s) => ({ ...s, prefs: { ...s.prefs, ...patch } }));
   },
   resetAll() {
     setState(() => INITIAL);

@@ -1,10 +1,12 @@
 "use client";
-import { AlertTriangle, ChevronLeft, ChevronRight, Clock, Flag, Grid3x3, Keyboard, X } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Clock, Flag, Grid3x3, Keyboard, Lock, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
+import { Link } from "@/i18n/navigation";
+import { PREVIEW_QUESTIONS, useEntitlements } from "@/lib/entitlements";
 import { formatDuration, formatMinutes, fmtScore } from "@/lib/format";
 import { useNav } from "@/lib/nav";
 import { scoreAttempt } from "@/lib/scoring";
@@ -19,6 +21,7 @@ export function ExamRunner({ payload, exitHref }: { payload: RunnerPayload; exit
   const t = useTranslations("exam");
   const nav = useNav();
   const hydrated = useHydrated();
+  const ent = useEntitlements();
   const { test, sections, groups, questions } = payload;
   const indexById = useMemo(() => new Map(questions.map((q, i) => [q.id, i])), [questions]);
   const hasEssays = questions.some((q) => q.type === "essay");
@@ -124,6 +127,25 @@ export function ExamRunner({ payload, exitHref }: { payload: RunnerPayload; exit
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, draft, q, confirmSubmit, confirmExit, choose, go, toggleFlag]);
+
+  /* ---------------- Premium lock ---------------- */
+  if (hydrated && !ent.canTakeTest(test.access)) {
+    return (
+      <main id="main" className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-10">
+        <Card className="p-8 text-center">
+          <Lock className="mx-auto size-9 text-primary" aria-hidden="true" />
+          <p className="mt-3 text-sm font-semibold text-primary">{test.subtitle}</p>
+          <h1 className="mt-1 text-2xl font-bold">{t("locked.title")}</h1>
+          <p className="mt-2 text-muted">{t("locked.desc", { n: PREVIEW_QUESTIONS })}</p>
+          <div className="mt-6 flex flex-col gap-2">
+            <Link href="/pricing" className={buttonVariants({ size: "lg" })}>{t("locked.cta")}</Link>
+            {test.kind !== "topic" && <Link href={`/solve/${test.id}`} className={buttonVariants({ variant: "outline" })}>{t("locked.preview")}</Link>}
+            <Button variant="ghost" onClick={() => nav(exitHref)}>{t("intro.back")}</Button>
+          </div>
+        </Card>
+      </main>
+    );
+  }
 
   /* ---------------- Intro ---------------- */
   if (phase === "intro" || !draft || !q) {

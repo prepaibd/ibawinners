@@ -15,6 +15,11 @@ os.environ["DATABASE_URL"] = (
     BASE_URL.rsplit("/", 1)[0].replace("postgresql://", "postgresql+asyncpg://") + f"/{TEST_DB}"
 )
 os.environ["RATE_LIMIT_ENABLED"] = "false"
+os.environ["GOOGLE_CLIENT_ID"] = "test-client-id"
+os.environ["GOOGLE_CLIENT_SECRET"] = "test-client-secret"
+os.environ["GOOGLE_REDIRECT_URI"] = "http://localhost:8000/api/v1/auth/google/callback"
+os.environ["JWT_SECRET"] = "test-jwt-secret-test-jwt-secret-0123"
+os.environ["SESSION_SECRET"] = "test-session-secret-test-session-0123"
 os.environ["FRONTEND_URL"] = "http://localhost:3000"
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:3000"
 

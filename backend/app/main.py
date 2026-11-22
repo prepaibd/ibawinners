@@ -7,8 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.core.csrf import install_csrf_check
 from app.core.errors import install_exception_handlers
 from app.core.logging import configure_logging
+from app.core.ratelimit import install_rate_limiting
 from app.db.session import dispose_engine
 
 log = logging.getLogger(__name__)
@@ -33,6 +35,7 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if settings.is_production else "/openapi.json",
     )
+    install_csrf_check(app)  # added before CORS so CORS headers wrap its 403s
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
@@ -41,6 +44,7 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type", "Accept"],
     )
     install_exception_handlers(app)
+    install_rate_limiting(app)
     app.include_router(api_router, prefix="/api/v1")
     return app
 

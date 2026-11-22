@@ -16,6 +16,7 @@ dependencies = [
   "pyjwt>=2.10",
   "httpx>=0.28",
   "google-auth>=2.36",
+  "requests>=2.32",
   "aiosmtplib>=3.0",
   "slowapi>=0.1.9",
   "jinja2>=3.1",

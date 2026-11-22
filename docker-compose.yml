@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-iba}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-iba}
+      POSTGRES_DB: ${POSTGRES_DB:-iba_winners}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-iba}:${POSTGRES_PASSWORD:-iba}@db:5432/${POSTGRES_DB:-iba_winners}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      # NOTE: intentionally NOT setting NEXT_PUBLIC_API_BASE_URL yet. Setting it switches every
+      # lib/api function (papers, topics, ...) to REST, and those endpoints don't exist until the
+      # content backend is built. Enable (inlined at build time) when wiring the frontend:
+      # args:
+      #   NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

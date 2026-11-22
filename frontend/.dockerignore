@@ -1,0 +1,6 @@
+node_modules
+.next
+content/generated
+.env*
+Dockerfile
+.dockerignore

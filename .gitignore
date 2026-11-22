@@ -1,8 +1,20 @@
+# dependencies / build output
 node_modules
 .next
 out
-content/generated
 *.tsbuildinfo
 next-env.d.ts
-.env*
+frontend/content/generated
+__pycache__
+*.pyc
+.venv
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# secrets (never commit real ones)
+.env
+.env.*
+!.env.example
+
 .DS_Store

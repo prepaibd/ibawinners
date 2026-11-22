@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pricingPage");
@@ -19,6 +20,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pricingPage");
+  const tn = await getTranslations("nav");
   const plans = [
     { key: "free", href: "/signup", highlight: false },
     { key: "monthly", href: "/checkout/monthly", highlight: false },
@@ -48,9 +50,29 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                   <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />{t(`${key}.${f}`)}</li>
                 ))}
               </ul>
-              <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-6" })}>
-                {t(`${key}.cta`)}
-              </Link>
+              {key === "free" ? (
+                <>
+                  <SignedOut>
+                    <Link href={href} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-6" })}>
+                      {t(`${key}.cta`)}
+                    </Link>
+                  </SignedOut>
+                  <SignedIn plan="free">
+                    <span aria-disabled="true" className={buttonVariants({ variant: "outline", size: "lg", className: "pointer-events-none mt-6 opacity-70" })}>
+                      {tn("currentPlan")}
+                    </span>
+                  </SignedIn>
+                  <SignedIn plan="premium">
+                    <Link href="/dashboard" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-6" })}>
+                      {tn("goDashboard")}
+                    </Link>
+                  </SignedIn>
+                </>
+              ) : (
+                <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-6" })}>
+                  {t(`${key}.cta`)}
+                </Link>
+              )}
             </Card>
           ))}
         </div>

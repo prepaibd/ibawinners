@@ -3,11 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 import type { Question } from "@/types/content";
 import { ExamPreview } from "./exam-preview";
 
 export async function Hero({ previewQuestion, total }: { previewQuestion: Question; total: number }) {
   const t = await getTranslations("landing.hero");
+  const tn = await getTranslations("nav");
   const title = t("title");
   const hl = t("titleHighlight");
   const [before, after] = title.includes(hl) ? title.split(hl) : [title, ""];
@@ -35,9 +37,16 @@ export async function Hero({ previewQuestion, total }: { previewQuestion: Questi
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{t("subtitle")}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/signup" className={buttonVariants({ size: "lg" })}>
-              {t("ctaPrimary")} <ArrowRight />
-            </Link>
+            <SignedOut>
+              <Link href="/signup" className={buttonVariants({ size: "lg" })}>
+                {t("ctaPrimary")} <ArrowRight />
+              </Link>
+            </SignedOut>
+            <SignedIn>
+              <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
+                {tn("goDashboard")} <ArrowRight />
+              </Link>
+            </SignedIn>
             <a href="#try" className={buttonVariants({ size: "lg", variant: "outline" })}>
               {t("ctaSecondary")}
             </a>

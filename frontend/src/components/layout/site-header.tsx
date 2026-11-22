@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
+import { UserMenu } from "@/components/app/user-menu";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { ThemeToggle } from "./theme-toggle";
@@ -27,12 +29,22 @@ export async function SiteHeader() {
         </nav>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/login" className={buttonVariants({ variant: "ghost", className: "hidden md:inline-flex" })}>
-            {t("login")}
-          </Link>
-          <Link href="/signup" className={buttonVariants({ variant: "primary", className: "hidden md:inline-flex" })}>
-            {t("signup")}
-          </Link>
+          <SignedOut>
+            <Link href="/login" className={buttonVariants({ variant: "ghost", className: "hidden md:inline-flex" })}>
+              {t("login")}
+            </Link>
+            <Link href="/signup" className={buttonVariants({ variant: "primary", className: "hidden md:inline-flex" })}>
+              {t("signup")}
+            </Link>
+          </SignedOut>
+          <SignedIn>
+            <Link href="/dashboard" className={buttonVariants({ variant: "primary", size: "sm", className: "hidden md:inline-flex" })}>
+              {t("dashboard")}
+            </Link>
+            <span className="hidden md:block">
+              <UserMenu />
+            </span>
+          </SignedIn>
           <MobileMenu links={links} />
         </div>
       </Container>

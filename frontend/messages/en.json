@@ -24,6 +24,10 @@
     "pricing": "Pricing",
     "login": "Log in",
     "signup": "Sign up free",
+    "dashboard": "Dashboard",
+    "goDashboard": "Go to dashboard",
+    "currentPlan": "Your current plan",
+    "profile": "Profile",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },

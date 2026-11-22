@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 
 export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -39,14 +40,26 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
                 {l.label}
               </Link>
             ))}
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
-                {t("login")}
-              </Link>
-              <Link href="/signup" className={cn(buttonVariants({ variant: "primary" }))}>
-                {t("signup")}
-              </Link>
-            </div>
+            <SignedOut>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
+                  {t("login")}
+                </Link>
+                <Link href="/signup" className={cn(buttonVariants({ variant: "primary" }))}>
+                  {t("signup")}
+                </Link>
+              </div>
+            </SignedOut>
+            <SignedIn>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Link href="/profile" className={cn(buttonVariants({ variant: "outline" }))}>
+                  {t("profile")}
+                </Link>
+                <Link href="/dashboard" className={cn(buttonVariants({ variant: "primary" }))}>
+                  {t("dashboard")}
+                </Link>
+              </div>
+            </SignedIn>
           </nav>
         </div>
       )}

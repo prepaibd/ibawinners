@@ -6,10 +6,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 import { SectionHeading } from "./section-heading";
 
 export async function PricingPreview() {
   const t = await getTranslations("landing.pricing");
+  const tn = await getTranslations("nav");
   const plans = [
     { key: "free" as const, href: "/signup", highlight: false },
     { key: "premium" as const, href: "/pricing", highlight: true },
@@ -38,9 +40,29 @@ export async function PricingPreview() {
                   </li>
                 ))}
               </ul>
-              <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-8" })}>
-                {t(`${key}.cta`)}
-              </Link>
+              {key === "free" ? (
+                <>
+                  <SignedOut>
+                    <Link href={href} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-8" })}>
+                      {t(`${key}.cta`)}
+                    </Link>
+                  </SignedOut>
+                  <SignedIn plan="free">
+                    <span aria-disabled="true" className={buttonVariants({ variant: "outline", size: "lg", className: "pointer-events-none mt-8 opacity-70" })}>
+                      {tn("currentPlan")}
+                    </span>
+                  </SignedIn>
+                  <SignedIn plan="premium">
+                    <Link href="/dashboard" className={buttonVariants({ variant: "outline", size: "lg", className: "mt-8" })}>
+                      {tn("goDashboard")}
+                    </Link>
+                  </SignedIn>
+                </>
+              ) : (
+                <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-8" })}>
+                  {t(`${key}.cta`)}
+                </Link>
+              )}
             </Card>
           ))}
         </div>

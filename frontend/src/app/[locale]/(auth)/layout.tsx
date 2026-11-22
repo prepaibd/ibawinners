@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 
 export default async function AuthLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -9,6 +10,7 @@ export default async function AuthLayout({ children, params }: { children: React
   const t = await getTranslations("auth.panel");
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
+      <RedirectIfSignedIn />
       <div className="flex flex-col px-4 py-6 sm:px-8">
         <div className="flex items-center justify-between">
           <Logo />

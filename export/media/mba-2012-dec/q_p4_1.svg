@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="33.0 11.3 264.7 304.7" width="265" height="305"><rect x="33.0" y="11.3" width="264.7" height="304.7" fill="#FFFFFF"/>
+  <rect width="320" height="340" fill="#FFFFFF"/>
+  <!-- Right triangle ABC: B=(85,270), A=(85,60), C=(253,270) -> AB=210, BC=168; O on AC with s=210*168/(210+168)=93.3 -> M=(85,176.7), O=(178.3,176.7), N=(178.3,270) -->
+  <polygon points="85,60 85,270 253,270" fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+  <polyline points="85,176.7 178.3,176.7 178.3,270" fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Labels -->
+  <text x="85" y="46" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#111827">A</text>
+  <text x="68" y="182" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="end" fill="#111827">M</text>
+  <text x="68" y="284" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="end" fill="#111827">B</text>
+  <text x="178.3" y="294" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#111827">N</text>
+  <text x="264" y="284" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start" fill="#111827">C</text>
+  <text x="190" y="168" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start" fill="#111827">O</text>
+</svg>

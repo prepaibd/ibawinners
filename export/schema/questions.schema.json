@@ -1,0 +1,205 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "questions row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "exam_id",
+  "section_id",
+  "group_id",
+  "order",
+  "number",
+  "label",
+  "question_type",
+  "stem",
+  "options",
+  "table",
+  "images",
+  "marks",
+  "marks_display",
+  "status",
+  "subject_id",
+  "module_id",
+  "topic_id",
+  "subtopic_id",
+  "question_format",
+  "difficulty",
+  "answer_type",
+  "hash"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "exam_id": {
+   "type": "string"
+  },
+  "section_id": {
+   "type": "string"
+  },
+  "group_id": {
+   "type": "string"
+  },
+  "order": {
+   "type": "integer"
+  },
+  "number": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "label": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "question_type": {
+   "type": "string"
+  },
+  "stem": {
+   "type": "string"
+  },
+  "options": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "text"
+    ],
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "text": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "table": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "rows"
+   ],
+   "properties": {
+    "rows": {
+     "type": "array"
+    },
+    "header": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    }
+   }
+  },
+  "images": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "src"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "role": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "placement": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "caption": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "src": {
+      "type": "string"
+     },
+     "svg": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "marks": {
+   "type": [
+    "integer",
+    "null",
+    "string"
+   ]
+  },
+  "marks_display": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "enum": [
+    "ok",
+    "question_error"
+   ]
+  },
+  "subject_id": {
+   "type": "string"
+  },
+  "module_id": {
+   "type": "string"
+  },
+  "topic_id": {
+   "type": "string"
+  },
+  "subtopic_id": {
+   "type": "string"
+  },
+  "question_format": {
+   "type": "string"
+  },
+  "difficulty": {
+   "enum": [
+    "easy",
+    "medium",
+    "hard"
+   ]
+  },
+  "answer_type": {
+   "enum": [
+    "single_choice",
+    "multi_choice",
+    "free_response",
+    "open_ended"
+   ]
+  },
+  "hash": {
+   "type": "string"
+  }
+ }
+}

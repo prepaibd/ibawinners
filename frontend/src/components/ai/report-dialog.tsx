@@ -2,6 +2,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
+import { usePathname } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AI_ENABLED, reportQuestion, type ReportReason } from "@/lib/api/ai";
@@ -14,6 +15,7 @@ const REASONS: ReportReason[] = ["wrong_answer", "unclear_solution", "typo", "ai
 /** "Report a problem" for one question: wrong key, typo, unclear solution, wrong AI answer. */
 export function ReportDialog({ questionId, title, defaultReason, onClose }: { questionId: string | null; title?: string; defaultReason?: ReportReason; onClose: () => void }) {
   const t = useTranslations("report");
+  const pathname = usePathname();
   const id = useId();
   const user = useAppState((s) => s.user);
   const [reason, setReason] = useState<ReportReason>(defaultReason ?? "wrong_answer");
@@ -52,7 +54,7 @@ export function ReportDialog({ questionId, title, defaultReason, onClose }: { qu
           <p className="text-sm text-muted">{AI_ENABLED ? t("signIn") : t("offline")}</p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
-            {AI_ENABLED && <a href={googleLoginUrl(window.location.pathname + window.location.search)} className={buttonVariants()}>{t("signInCta")}</a>}
+            {AI_ENABLED && <a href={googleLoginUrl(pathname || "/")} className={buttonVariants()}>{t("signInCta")}</a>}
           </div>
         </div>
       ) : (

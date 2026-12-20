@@ -18,3 +18,25 @@ export function formatDate(iso: string, locale = "en") {
 }
 
 export const fmtScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ""));
+
+const QUESTION_TYPE_LABELS: Record<string, string> = {
+  "fill-blank": "Fill in the Blank",
+  "reading-comp": "Reading Comprehension",
+  "bangla-descriptive": "Bangla Descriptive",
+};
+
+export function formatQuestionType(raw: string | null | undefined): string {
+  const cleaned = (raw ?? "").trim().toLowerCase();
+  if (!cleaned) return "";
+  if (QUESTION_TYPE_LABELS[cleaned]) return QUESTION_TYPE_LABELS[cleaned];
+  return cleaned
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export function formatDifficulty(difficulty: string): string {
+  if (!difficulty) return "";
+  return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+}

@@ -1,0 +1,82 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "solutions row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "question_id",
+  "answer_type",
+  "correct_options",
+  "answer_text",
+  "bn_mix",
+  "en",
+  "shortcut_bn_mix",
+  "shortcut_en",
+  "figures"
+ ],
+ "properties": {
+  "question_id": {
+   "type": "string"
+  },
+  "answer_type": {
+   "enum": [
+    "single_choice",
+    "multi_choice",
+    "free_response",
+    "open_ended"
+   ]
+  },
+  "correct_options": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "answer_text": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "bn_mix": {
+   "type": "string"
+  },
+  "en": {
+   "type": "string"
+  },
+  "shortcut_bn_mix": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "shortcut_en": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "figures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "src",
+     "svg"
+    ],
+    "properties": {
+     "src": {
+      "type": "string"
+     },
+     "svg": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

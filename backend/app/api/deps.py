@@ -52,6 +52,35 @@ async def get_current_user(auth: Auth) -> User:
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+async def get_optional_user(request: Request, db: DbSession) -> User | None:
+    """Return the signed-in User if a valid session cookie is present, else None."""
+    token = request.cookies.get(ACCESS_COOKIE)
+    if not token:
+        return None
+    try:
+        claims = decode_access_token(token)
+        user_id, session_id = uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"])
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+
+    session = await db.get(Session, session_id)
+    now = datetime.now(UTC)
+    if (
+        session is None
+        or session.user_id != user_id
+        or session.revoked_at is not None
+        or session.expires_at <= now
+    ):
+        return None
+    user = await db.get(User, user_id)
+    if user is None or not user.is_active:
+        return None
+    return user
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
+
 async def require_verified(user: CurrentUser) -> User:
     if user.email_verified_at is None:
         raise AppError(403, "email_not_verified", "Please verify your email address.")

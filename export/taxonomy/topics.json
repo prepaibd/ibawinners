@@ -1,0 +1,912 @@
+[
+ {
+  "id": "number-properties",
+  "subject_id": "mathematics",
+  "module_id": "number-system",
+  "name": "Number Properties",
+  "order": 1,
+  "study_only": false,
+  "question_count": 76,
+  "secondary_count": 19
+ },
+ {
+  "id": "factors-primes-hcf-lcm",
+  "subject_id": "mathematics",
+  "module_id": "number-system",
+  "name": "Factors, Multiples, Primes & HCF/LCM",
+  "order": 2,
+  "study_only": false,
+  "question_count": 31,
+  "secondary_count": 13
+ },
+ {
+  "id": "divisibility-remainders",
+  "subject_id": "mathematics",
+  "module_id": "number-system",
+  "name": "Divisibility & Remainders",
+  "order": 3,
+  "study_only": false,
+  "question_count": 44,
+  "secondary_count": 10
+ },
+ {
+  "id": "fractions-decimals",
+  "subject_id": "mathematics",
+  "module_id": "number-system",
+  "name": "Fractions, Decimals & Reciprocals",
+  "order": 4,
+  "study_only": false,
+  "question_count": 46,
+  "secondary_count": 6
+ },
+ {
+  "id": "exponents-roots",
+  "subject_id": "mathematics",
+  "module_id": "number-system",
+  "name": "Exponents, Roots & Surds",
+  "order": 5,
+  "study_only": false,
+  "question_count": 34,
+  "secondary_count": 11
+ },
+ {
+  "id": "linear-equations-expressions",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Algebraic Expressions & Linear Equations",
+  "order": 6,
+  "study_only": false,
+  "question_count": 44,
+  "secondary_count": 22
+ },
+ {
+  "id": "quadratic-equations",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Quadratic Equations & Polynomials",
+  "order": 7,
+  "study_only": false,
+  "question_count": 5,
+  "secondary_count": 17
+ },
+ {
+  "id": "inequalities",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Inequalities",
+  "order": 8,
+  "study_only": false,
+  "question_count": 107,
+  "secondary_count": 13
+ },
+ {
+  "id": "absolute-value",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Absolute Value (Modulus)",
+  "order": 9,
+  "study_only": false,
+  "question_count": 6,
+  "secondary_count": 2
+ },
+ {
+  "id": "functions-operations",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Functions & Special Operations",
+  "order": 10,
+  "study_only": false,
+  "question_count": 10,
+  "secondary_count": 0
+ },
+ {
+  "id": "sequences-series",
+  "subject_id": "mathematics",
+  "module_id": "algebra",
+  "name": "Sequences & Series",
+  "order": 11,
+  "study_only": false,
+  "question_count": 17,
+  "secondary_count": 0
+ },
+ {
+  "id": "percentage",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Percentage",
+  "order": 12,
+  "study_only": false,
+  "question_count": 107,
+  "secondary_count": 28
+ },
+ {
+  "id": "profit-loss-discount",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Profit, Loss & Discount",
+  "order": 13,
+  "study_only": false,
+  "question_count": 61,
+  "secondary_count": 1
+ },
+ {
+  "id": "simple-compound-interest",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Simple & Compound Interest",
+  "order": 14,
+  "study_only": false,
+  "question_count": 7,
+  "secondary_count": 0
+ },
+ {
+  "id": "ratio-proportion",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Ratio, Proportion & Variation",
+  "order": 15,
+  "study_only": false,
+  "question_count": 58,
+  "secondary_count": 24
+ },
+ {
+  "id": "averages",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Averages & Weighted Average",
+  "order": 16,
+  "study_only": false,
+  "question_count": 47,
+  "secondary_count": 10
+ },
+ {
+  "id": "mixture-alligation",
+  "subject_id": "mathematics",
+  "module_id": "arithmetic",
+  "name": "Mixture & Alligation",
+  "order": 17,
+  "study_only": false,
+  "question_count": 29,
+  "secondary_count": 0
+ },
+ {
+  "id": "age-problems",
+  "subject_id": "mathematics",
+  "module_id": "word-problems",
+  "name": "Age Problems",
+  "order": 18,
+  "study_only": false,
+  "question_count": 25,
+  "secondary_count": 0
+ },
+ {
+  "id": "time-work",
+  "subject_id": "mathematics",
+  "module_id": "word-problems",
+  "name": "Time & Work",
+  "order": 19,
+  "study_only": false,
+  "question_count": 60,
+  "secondary_count": 0
+ },
+ {
+  "id": "speed-distance-time",
+  "subject_id": "mathematics",
+  "module_id": "word-problems",
+  "name": "Speed, Distance & Time",
+  "order": 20,
+  "study_only": false,
+  "question_count": 51,
+  "secondary_count": 0
+ },
+ {
+  "id": "word-problems-modelling",
+  "subject_id": "mathematics",
+  "module_id": "word-problems",
+  "name": "Number, Digit & General Word Problems",
+  "order": 21,
+  "study_only": false,
+  "question_count": 108,
+  "secondary_count": 10
+ },
+ {
+  "id": "sets-venn-diagrams",
+  "subject_id": "mathematics",
+  "module_id": "sets-counting-probability",
+  "name": "Sets & Venn Diagrams",
+  "order": 22,
+  "study_only": false,
+  "question_count": 38,
+  "secondary_count": 4
+ },
+ {
+  "id": "permutations-combinations",
+  "subject_id": "mathematics",
+  "module_id": "sets-counting-probability",
+  "name": "Permutations & Combinations",
+  "order": 23,
+  "study_only": false,
+  "question_count": 4,
+  "secondary_count": 6
+ },
+ {
+  "id": "probability",
+  "subject_id": "mathematics",
+  "module_id": "sets-counting-probability",
+  "name": "Probability",
+  "order": 24,
+  "study_only": false,
+  "question_count": 21,
+  "secondary_count": 0
+ },
+ {
+  "id": "statistics",
+  "subject_id": "mathematics",
+  "module_id": "sets-counting-probability",
+  "name": "Statistics",
+  "order": 25,
+  "study_only": false,
+  "question_count": 4,
+  "secondary_count": 2
+ },
+ {
+  "id": "lines-angles",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Lines & Angles",
+  "order": 26,
+  "study_only": false,
+  "question_count": 8,
+  "secondary_count": 5
+ },
+ {
+  "id": "triangles",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Triangles",
+  "order": 27,
+  "study_only": false,
+  "question_count": 71,
+  "secondary_count": 32
+ },
+ {
+  "id": "quadrilaterals-polygons",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Quadrilaterals & Polygons",
+  "order": 28,
+  "study_only": false,
+  "question_count": 52,
+  "secondary_count": 12
+ },
+ {
+  "id": "circles",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Circles",
+  "order": 29,
+  "study_only": false,
+  "question_count": 35,
+  "secondary_count": 11
+ },
+ {
+  "id": "solid-geometry",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Solid Geometry (3D Mensuration)",
+  "order": 30,
+  "study_only": false,
+  "question_count": 15,
+  "secondary_count": 0
+ },
+ {
+  "id": "coordinate-geometry",
+  "subject_id": "mathematics",
+  "module_id": "geometry",
+  "name": "Coordinate Geometry",
+  "order": 31,
+  "study_only": false,
+  "question_count": 10,
+  "secondary_count": 1
+ },
+ {
+  "id": "sentence-basics",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Sentence Basics",
+  "order": 1,
+  "study_only": false,
+  "question_count": 3,
+  "secondary_count": 0
+ },
+ {
+  "id": "nouns-articles",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Nouns & Articles",
+  "order": 2,
+  "study_only": false,
+  "question_count": 14,
+  "secondary_count": 5
+ },
+ {
+  "id": "subject-verb-agreement",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Subject–Verb Agreement",
+  "order": 3,
+  "study_only": false,
+  "question_count": 37,
+  "secondary_count": 10
+ },
+ {
+  "id": "pronouns",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Pronouns",
+  "order": 4,
+  "study_only": false,
+  "question_count": 32,
+  "secondary_count": 5
+ },
+ {
+  "id": "verb-tenses",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Verb Tenses",
+  "order": 5,
+  "study_only": false,
+  "question_count": 47,
+  "secondary_count": 12
+ },
+ {
+  "id": "gerunds-infinitives",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Gerunds & Infinitives",
+  "order": 6,
+  "study_only": false,
+  "question_count": 14,
+  "secondary_count": 2
+ },
+ {
+  "id": "modals",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Modals",
+  "order": 7,
+  "study_only": false,
+  "question_count": 3,
+  "secondary_count": 1
+ },
+ {
+  "id": "conditionals-subjunctive",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Conditionals & Subjunctive",
+  "order": 8,
+  "study_only": false,
+  "question_count": 26,
+  "secondary_count": 1
+ },
+ {
+  "id": "passive-causative",
+  "subject_id": "language",
+  "module_id": "grammar-words-verbs",
+  "name": "Passive & Causative",
+  "order": 9,
+  "study_only": false,
+  "question_count": 3,
+  "secondary_count": 6
+ },
+ {
+  "id": "adjectives-adverbs",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Adjectives & Adverbs",
+  "order": 10,
+  "study_only": false,
+  "question_count": 7,
+  "secondary_count": 1
+ },
+ {
+  "id": "comparisons",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Comparisons",
+  "order": 11,
+  "study_only": false,
+  "question_count": 21,
+  "secondary_count": 3
+ },
+ {
+  "id": "modifiers",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Modifiers",
+  "order": 12,
+  "study_only": false,
+  "question_count": 15,
+  "secondary_count": 4
+ },
+ {
+  "id": "parallelism",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Parallelism",
+  "order": 13,
+  "study_only": false,
+  "question_count": 19,
+  "secondary_count": 2
+ },
+ {
+  "id": "clauses",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Clauses",
+  "order": 14,
+  "study_only": false,
+  "question_count": 6,
+  "secondary_count": 4
+ },
+ {
+  "id": "connectors",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Connectors",
+  "order": 15,
+  "study_only": false,
+  "question_count": 11,
+  "secondary_count": 3
+ },
+ {
+  "id": "negation-inversion",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Negation & Inversion",
+  "order": 16,
+  "study_only": false,
+  "question_count": 2,
+  "secondary_count": 2
+ },
+ {
+  "id": "conciseness",
+  "subject_id": "language",
+  "module_id": "grammar-structure-style",
+  "name": "Conciseness",
+  "order": 17,
+  "study_only": false,
+  "question_count": 12,
+  "secondary_count": 4
+ },
+ {
+  "id": "prepositions",
+  "subject_id": "language",
+  "module_id": "usage-idioms",
+  "name": "Prepositions",
+  "order": 18,
+  "study_only": false,
+  "question_count": 35,
+  "secondary_count": 9
+ },
+ {
+  "id": "idioms-phrasal-verbs",
+  "subject_id": "language",
+  "module_id": "usage-idioms",
+  "name": "Idioms & Phrasal Verbs",
+  "order": 19,
+  "study_only": false,
+  "question_count": 67,
+  "secondary_count": 5
+ },
+ {
+  "id": "diction-confusables",
+  "subject_id": "language",
+  "module_id": "usage-idioms",
+  "name": "Diction & Confusables",
+  "order": 20,
+  "study_only": false,
+  "question_count": 27,
+  "secondary_count": 16
+ },
+ {
+  "id": "word-formation",
+  "subject_id": "language",
+  "module_id": "usage-idioms",
+  "name": "Word Formation",
+  "order": 21,
+  "study_only": false,
+  "question_count": 32,
+  "secondary_count": 2
+ },
+ {
+  "id": "synonyms-antonyms",
+  "subject_id": "language",
+  "module_id": "vocabulary",
+  "name": "Synonyms & Antonyms",
+  "order": 22,
+  "study_only": false,
+  "question_count": 146,
+  "secondary_count": 0
+ },
+ {
+  "id": "sentence-completion",
+  "subject_id": "language",
+  "module_id": "vocabulary",
+  "name": "Sentence Completion",
+  "order": 23,
+  "study_only": false,
+  "question_count": 178,
+  "secondary_count": 2
+ },
+ {
+  "id": "word-usage",
+  "subject_id": "language",
+  "module_id": "vocabulary",
+  "name": "Word Usage",
+  "order": 24,
+  "study_only": false,
+  "question_count": 69,
+  "secondary_count": 0
+ },
+ {
+  "id": "analogies-odd-one-out",
+  "subject_id": "language",
+  "module_id": "vocabulary",
+  "name": "Analogies & Odd One Out",
+  "order": 25,
+  "study_only": false,
+  "question_count": 73,
+  "secondary_count": 0
+ },
+ {
+  "id": "rc-main-idea",
+  "subject_id": "language",
+  "module_id": "reading-discourse",
+  "name": "Main Idea & Purpose",
+  "order": 26,
+  "study_only": false,
+  "question_count": 46,
+  "secondary_count": 0
+ },
+ {
+  "id": "rc-detail",
+  "subject_id": "language",
+  "module_id": "reading-discourse",
+  "name": "Specific Details",
+  "order": 27,
+  "study_only": false,
+  "question_count": 69,
+  "secondary_count": 0
+ },
+ {
+  "id": "rc-inference",
+  "subject_id": "language",
+  "module_id": "reading-discourse",
+  "name": "Inference & Evaluation",
+  "order": 28,
+  "study_only": false,
+  "question_count": 56,
+  "secondary_count": 0
+ },
+ {
+  "id": "rc-vocabulary",
+  "subject_id": "language",
+  "module_id": "reading-discourse",
+  "name": "Vocabulary in Context",
+  "order": 29,
+  "study_only": false,
+  "question_count": 27,
+  "secondary_count": 0
+ },
+ {
+  "id": "sentence-arrangement",
+  "subject_id": "language",
+  "module_id": "reading-discourse",
+  "name": "Sentence Arrangement & Editing",
+  "order": 30,
+  "study_only": false,
+  "question_count": 15,
+  "secondary_count": 5
+ },
+ {
+  "id": "linear-sequencing",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Linear Sequencing & Ordering",
+  "order": 1,
+  "study_only": false,
+  "question_count": 121,
+  "secondary_count": 5
+ },
+ {
+  "id": "circular-spatial-seating",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Circular & Multi-Row Seating",
+  "order": 2,
+  "study_only": false,
+  "question_count": 23,
+  "secondary_count": 0
+ },
+ {
+  "id": "scheduling-timetable",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Scheduling & Timetable",
+  "order": 3,
+  "study_only": false,
+  "question_count": 94,
+  "secondary_count": 4
+ },
+ {
+  "id": "grouping-selection",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Grouping & Selection",
+  "order": 4,
+  "study_only": false,
+  "question_count": 88,
+  "secondary_count": 20
+ },
+ {
+  "id": "multi-group-distribution",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Multi-Group Distribution",
+  "order": 5,
+  "study_only": false,
+  "question_count": 64,
+  "secondary_count": 0
+ },
+ {
+  "id": "matching-assignment",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Matching & Assignment",
+  "order": 6,
+  "study_only": false,
+  "question_count": 31,
+  "secondary_count": 0
+ },
+ {
+  "id": "network-route-mapping",
+  "subject_id": "analytical",
+  "module_id": "analytical-puzzles",
+  "name": "Network, Route & Mapping",
+  "order": 7,
+  "study_only": false,
+  "question_count": 52,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-inference-conclusion",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Inference & Conclusion",
+  "order": 8,
+  "study_only": false,
+  "question_count": 27,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-assumption",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Assumption",
+  "order": 9,
+  "study_only": false,
+  "question_count": 21,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-weaken",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Weaken the Argument",
+  "order": 10,
+  "study_only": false,
+  "question_count": 23,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-strengthen",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Strengthen the Argument",
+  "order": 11,
+  "study_only": false,
+  "question_count": 12,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-paradox-explain",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Paradox & Discrepancy",
+  "order": 12,
+  "study_only": false,
+  "question_count": 7,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-flaw-evaluation",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Flaw & Evaluation",
+  "order": 13,
+  "study_only": false,
+  "question_count": 8,
+  "secondary_count": 0
+ },
+ {
+  "id": "cr-structure-parallel",
+  "subject_id": "analytical",
+  "module_id": "critical-reasoning",
+  "name": "Argument Structure & Parallel",
+  "order": 14,
+  "study_only": false,
+  "question_count": 5,
+  "secondary_count": 0
+ },
+ {
+  "id": "conditional-deduction",
+  "subject_id": "analytical",
+  "module_id": "formal-logic-iq",
+  "name": "Conditional Deduction",
+  "order": 15,
+  "study_only": false,
+  "question_count": 17,
+  "secondary_count": 0
+ },
+ {
+  "id": "blood-relations-kinship",
+  "subject_id": "analytical",
+  "module_id": "formal-logic-iq",
+  "name": "Blood Relations & Kinship",
+  "order": 16,
+  "study_only": false,
+  "question_count": 17,
+  "secondary_count": 0
+ },
+ {
+  "id": "spatial-pattern-logic",
+  "subject_id": "analytical",
+  "module_id": "formal-logic-iq",
+  "name": "Spatial & Pattern Logic",
+  "order": 17,
+  "study_only": false,
+  "question_count": 10,
+  "secondary_count": 0
+ },
+ {
+  "id": "quantitative-brainteasers",
+  "subject_id": "analytical",
+  "module_id": "formal-logic-iq",
+  "name": "Quantitative Brainteasers",
+  "order": 18,
+  "study_only": false,
+  "question_count": 15,
+  "secondary_count": 6
+ },
+ {
+  "id": "data-sufficiency",
+  "subject_id": "analytical",
+  "module_id": "data-sufficiency-interpretation",
+  "name": "Data Sufficiency",
+  "order": 19,
+  "study_only": false,
+  "question_count": 18,
+  "secondary_count": 0
+ },
+ {
+  "id": "data-interpretation",
+  "subject_id": "analytical",
+  "module_id": "data-sufficiency-interpretation",
+  "name": "Data Interpretation",
+  "order": 20,
+  "study_only": false,
+  "question_count": 4,
+  "secondary_count": 0
+ },
+ {
+  "id": "essay-foundations",
+  "subject_id": "writing",
+  "module_id": "writing-foundations",
+  "name": "Essay Foundations",
+  "order": 1,
+  "study_only": true,
+  "question_count": 0,
+  "secondary_count": 0
+ },
+ {
+  "id": "argumentative-critical-writing",
+  "subject_id": "writing",
+  "module_id": "core-english-essays",
+  "name": "Argumentative & Critical Writing",
+  "order": 2,
+  "study_only": false,
+  "question_count": 20,
+  "secondary_count": 2
+ },
+ {
+  "id": "expository-problem-solution",
+  "subject_id": "writing",
+  "module_id": "core-english-essays",
+  "name": "Expository & Problem–Solution",
+  "order": 3,
+  "study_only": false,
+  "question_count": 15,
+  "secondary_count": 5
+ },
+ {
+  "id": "quote-proverb-concept",
+  "subject_id": "writing",
+  "module_id": "core-english-essays",
+  "name": "Quotes, Proverbs & Concepts",
+  "order": 4,
+  "study_only": false,
+  "question_count": 17,
+  "secondary_count": 5
+ },
+ {
+  "id": "personal-narrative-storytelling",
+  "subject_id": "writing",
+  "module_id": "core-english-essays",
+  "name": "Narrative & Storytelling",
+  "order": 5,
+  "study_only": false,
+  "question_count": 10,
+  "secondary_count": 0
+ },
+ {
+  "id": "thematic-summary-writing",
+  "subject_id": "writing",
+  "module_id": "guided-functional-writing",
+  "name": "Thematic & Summary Writing",
+  "order": 6,
+  "study_only": false,
+  "question_count": 11,
+  "secondary_count": 0
+ },
+ {
+  "id": "functional-business-writing",
+  "subject_id": "writing",
+  "module_id": "guided-functional-writing",
+  "name": "Functional & Business Writing",
+  "order": 7,
+  "study_only": false,
+  "question_count": 3,
+  "secondary_count": 1
+ },
+ {
+  "id": "bangla-composition",
+  "subject_id": "writing",
+  "module_id": "bangla-translation",
+  "name": "Bangla Composition",
+  "order": 8,
+  "study_only": false,
+  "question_count": 9,
+  "secondary_count": 0
+ },
+ {
+  "id": "bilingual-translation",
+  "subject_id": "writing",
+  "module_id": "bangla-translation",
+  "name": "Bilingual Translation",
+  "order": 9,
+  "study_only": false,
+  "question_count": 7,
+  "secondary_count": 1
+ },
+ {
+  "id": "sentence-craft-editing",
+  "subject_id": "writing",
+  "module_id": "legacy-writing-formats",
+  "name": "Sentence Craft & Editing",
+  "order": 10,
+  "study_only": false,
+  "question_count": 33,
+  "secondary_count": 0
+ }
+]

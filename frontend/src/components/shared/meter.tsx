@@ -1,7 +1,22 @@
 import { cn } from "@/lib/utils";
 
-/** Horizontal bar 0–100 with colour by level. */
-export function Meter({ value, label, className }: { value: number; label: string; className?: string }) {
+/**
+ * Horizontal bar 0–100 with colour by level. `null` means "nothing to measure yet" (e.g. no
+ * attempted questions) and draws an empty neutral track instead of a red 0%.
+ */
+export function Meter({ value, label, className }: { value: number | null; label: string; className?: string }) {
+  if (value === null) {
+    return (
+      <div
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuetext="Not attempted"
+        aria-label={label}
+        className={cn("h-2 w-full rounded-full bg-surface-2", className)}
+      />
+    );
+  }
   const tone = value >= 75 ? "bg-success" : value >= 50 ? "bg-primary" : value >= 30 ? "bg-accent" : "bg-error";
   return (
     <div role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label} className={cn("h-2 w-full overflow-hidden rounded-full bg-surface-2", className)}>

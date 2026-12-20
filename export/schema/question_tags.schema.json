@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "question_tags row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "question_id",
+  "role",
+  "subject_id",
+  "module_id",
+  "topic_id",
+  "subtopic_id"
+ ],
+ "properties": {
+  "question_id": {
+   "type": "string"
+  },
+  "role": {
+   "enum": [
+    "primary",
+    "secondary"
+   ]
+  },
+  "subject_id": {
+   "type": "string"
+  },
+  "module_id": {
+   "type": "string"
+  },
+  "topic_id": {
+   "type": "string"
+  },
+  "subtopic_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

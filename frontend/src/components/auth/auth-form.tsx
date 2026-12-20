@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { USE_REAL_AUTH, googleLoginUrl } from "@/lib/api/auth";
 import { actions } from "@/lib/store/app-store";
 import { useNav } from "@/lib/nav";
-import type { Program } from "@/types/content";
+import type { Program } from "@/types/api";
 
 function GoogleIcon() {
   return (

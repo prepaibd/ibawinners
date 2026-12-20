@@ -4,71 +4,48 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from app.models.content import AnswerType, QuestionStatus
 from app.schemas.base import CamelModel
+from app.schemas.content import GroupSolutionOut, QuestionOptionOut, TableDataOut
 
-Label = Literal["A", "B", "C", "D", "E"]
 Chip = Literal["explain", "why_wrong", "shortcut", "similar"]
 
 
-class OptionIn(CamelModel):
-    label: Label
-    text: str = Field(max_length=1500)
-
-
-class QuestionContext(CamelModel):
-    """What the student is looking at. Sent by the client; it only ever shapes that
-    student's own answer, and the cache key hashes it, so a forged context can't poison
-    answers other students receive."""
-
-    question_id: str = Field(min_length=1, max_length=100)
-    paper_title: str = Field(default="", max_length=200)
-    section_name: str = Field(default="", max_length=200)
-    type: str = Field(default="", max_length=40)
-    instruction: str | None = Field(default=None, max_length=2000)
-    passage: str | None = Field(default=None, max_length=12000)
-    stem: str = Field(min_length=1, max_length=4000)
-    options: list[OptionIn] = Field(default_factory=list, max_length=5)
-    accepted: list[Label] = Field(default_factory=list, max_length=5)
-    status: Literal["ok", "defective", "multipleValid"] = "ok"
-    status_reason: str | None = Field(default=None, max_length=1500)
-    explanation: str | None = Field(default=None, max_length=6000)
-    trick: str | None = Field(default=None, max_length=2000)
-    trap: str | None = Field(default=None, max_length=2000)
-
-
 class AskRequest(CamelModel):
-    """A question chat sends `context` (its thread is found by question id); a general chat
-    sends `threadId` to continue, or nothing to start a new thread. History is server-side."""
+    """A question chat sends `questionId` (UUID or slug; context is loaded from PostgreSQL);
+    a general chat sends `threadId` to continue, or nothing to start a new thread."""
 
-    context: QuestionContext | None = None
+    question_id: str | None = Field(default=None, min_length=1, max_length=120)
     thread_id: uuid.UUID | None = None
     chip: Chip | None = None
     message: str | None = Field(default=None, max_length=1000)
-    chosen: Label | None = None
+    chosen: str | None = Field(default=None, max_length=120)
     lang: Literal["en", "bn"] = "en"
 
     @model_validator(mode="after")
     def _one_kind(self) -> "AskRequest":
+        if self.question_id is not None:
+            self.question_id = self.question_id.strip() or None
         if self.message is not None:
             self.message = self.message.strip()
+        if self.chosen is not None:
+            self.chosen = self.chosen.strip() or None
         if (self.chip is None) == (not self.message):
             raise ValueError("Send exactly one of `chip` or a non-empty `message`.")
-        if self.context is None:
+        if self.question_id is None:
             if self.chip is not None:
                 raise ValueError("Starter chips are only for question chats.")
             if self.chosen is not None:
                 raise ValueError("`chosen` is only for question chats.")
         elif self.thread_id is not None:
-            raise ValueError("Question chats are found by `context`; don't send `threadId`.")
-        if self.chip == "why_wrong" and (
-            self.context is None or self.chosen is None or self.chosen in self.context.accepted
-        ):
-            raise ValueError("`why_wrong` needs a chosen option that isn't the correct answer.")
+            raise ValueError("Question chats are found by `questionId`; don't send `threadId`.")
+        if self.chip == "why_wrong" and (self.question_id is None or not self.chosen):
+            raise ValueError("`why_wrong` needs a chosen answer.")
         return self
 
     @property
     def is_general(self) -> bool:
-        return self.context is None
+        return self.question_id is None
 
 
 class AiUsageOut(CamelModel):
@@ -87,10 +64,40 @@ class MessageOut(CamelModel):
     created_at: datetime
 
 
+class AiQuestionContextOut(CamelModel):
+    """Authoritative question + solution context loaded from PostgreSQL for a question thread."""
+
+    id: uuid.UUID
+    slug: str
+    paper_title: str
+    section_name: str
+    subject_slug: str
+    topic_name: str
+    question_type: str
+    question_format: str
+    answer_type: AnswerType
+    status: QuestionStatus
+    instruction: str | None = None
+    passage: str | None = None
+    word_box: list[str] | None = None
+    table: TableDataOut | None = None
+    group_table: TableDataOut | None = None
+    stem: str
+    options: list[QuestionOptionOut] = Field(default_factory=list)
+    correct_options: list[str] = Field(default_factory=list)
+    answer_text: str | None = None
+    explanation_en: str | None = None
+    explanation_bn_mix: str | None = None
+    shortcut_en: str | None = None
+    shortcut_bn_mix: str | None = None
+    group_solution: GroupSolutionOut | None = None
+
+
 class ThreadSummary(CamelModel):
     id: uuid.UUID
     kind: Literal["question", "general"]
-    question_id: str | None = None
+    question_id: uuid.UUID | None = None
+    question_slug: str | None = None
     title: str
     subtitle: str = ""
     preview: str = ""
@@ -99,8 +106,8 @@ class ThreadSummary(CamelModel):
 
 
 class ThreadOut(ThreadSummary):
-    context: QuestionContext | None = None
-    chosen: Label | None = None
+    question: AiQuestionContextOut | None = None
+    chosen: str | None = None
     messages: list[MessageOut] = Field(default_factory=list)
 
 
@@ -114,6 +121,6 @@ class AskResponse(CamelModel):
 
 
 class ReportRequest(CamelModel):
-    question_id: str = Field(min_length=1, max_length=100)
+    question_id: str = Field(min_length=1, max_length=120)
     reason: Literal["wrong_answer", "typo", "unclear_solution", "ai_wrong", "other"]
     note: str | None = Field(default=None, max_length=2000)

@@ -1,115 +1,256 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Lightbulb, PlayCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Sparkles, Timer } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { buildReviewQuestions } from "@/components/exam/payload";
+import { StartAttemptButton } from "@/components/exam/start-attempt-button";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
-import { MathText } from "@/components/shared/math-text";
 import { WorkedExamples } from "@/components/study/worked-examples";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getStudyNotes, getTopicConcepts, listConcepts, listTopics } from "@/lib/api/content";
-import { listTests } from "@/lib/api/tests";
-import { l } from "@/lib/localize";
-import { routing } from "@/i18n/routing";
+import { searchQuestions } from "@/lib/api/questions";
+import { getTopicDetail, listSubjects, listTopics } from "@/lib/api/taxonomy";
+import { getExamDetail } from "@/lib/api/exams";
+import type { Program, TopicDetailOut } from "@/types/api";
 
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
-export async function generateStaticParams() {
-  const topics = await listTopics();
-  return routing.locales.flatMap((locale) => topics.map((tp) => ({ locale, topicId: tp.id })));
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; topicId: string }>;
+}): Promise<Metadata> {
+  const { topicId } = await params;
+  try {
+    const tp = await getTopicDetail(topicId);
+    return { title: tp.name };
+  } catch {
+    return { title: "Topic" };
+  }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string; topicId: string }> }): Promise<Metadata> {
+export default async function TopicPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; topicId: string }>;
+  searchParams: Promise<{ program?: string; from?: string }>;
+}) {
   const { locale, topicId } = await params;
-  const tp = (await listTopics()).find((x) => x.id === topicId);
-  return { title: tp ? l(tp.name, locale) : undefined };
-}
-
-export default async function TopicPage({ params }: { params: Promise<{ locale: string; topicId: string }> }) {
-  const { locale, topicId } = await params;
+  const sp = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("study.topic");
-  const ts = await getTranslations("subjects");
-  const topics = await listTopics();
-  const topic = topics.find((x) => x.id === topicId);
-  if (!topic) notFound();
-  const [{ conceptIds, questionIds }, notes, concepts, tests] = await Promise.all([getTopicConcepts(topicId), getStudyNotes(), listConcepts(), listTests()]);
-  const cmap = new Map(concepts.map((c) => [c.id, c]));
-  const practice = tests.find((x) => x.id === `topic-${topicId}`) ?? tests.find((x) => x.kind === "section" && questionIds.some((q) => x.questionIds.includes(q)));
-  const { questions, groups } = await buildReviewQuestions(questionIds.slice(0, 3), locale);
-  const related = topics.filter((x) => x.subject === topic.subject && x.id !== topic.id);
+
+  // ?program=mba|bba narrows counts and examples to one program (e.g. when opened from a paper);
+  // without it the page covers both. ?from=<paper slug> adds a link back to that paper.
+  const program: Program | undefined =
+    sp.program === "mba" || sp.program === "bba" ? sp.program : undefined;
+  const fromPaper = sp.from && /^[a-z0-9-]{1,80}$/.test(sp.from) ? sp.from : undefined;
+  const fromExam = fromPaper ? await getExamDetail(fromPaper).catch(() => null) : null;
+
+  let topic: TopicDetailOut;
+  try {
+    topic = await getTopicDetail(topicId, program);
+  } catch {
+    notFound();
+  }
+
+  const [subjects, siblingTopics, qPage] = await Promise.all([
+    listSubjects(),
+    listTopics({ module: topic.moduleId }),
+    topic.studyOnly
+      ? Promise.resolve({ items: [], total: 0, limit: 6, offset: 0, hasMore: false })
+      : searchQuestions({ topic: topic.id, includeSecondary: false, limit: 6, program }),
+  ]);
+
+  const subject = subjects.find((s) => s.id === topic.subjectId);
+  const sortedSiblings = [...siblingTopics].sort((a, b) => a.order - b.order);
+  const currentIdx = sortedSiblings.findIndex((x) => x.id === topic.id);
+  const prevTopic = currentIdx > 0 ? sortedSiblings[currentIdx - 1] : null;
+  const nextTopic =
+    currentIdx >= 0 && currentIdx < sortedSiblings.length - 1
+      ? sortedSiblings[currentIdx + 1]
+      : null;
+
+  const easy = topic.difficultyCounts.easy ?? 0;
+  const medium = topic.difficultyCounts.medium ?? 0;
+  const hard = topic.difficultyCounts.hard ?? 0;
+  const diffTotal = Math.max(easy + medium + hard, 1);
 
   return (
-    <div className="space-y-8">
-      <Link href="/study" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
-        <ChevronLeft className="size-4" aria-hidden="true" /> {t("back")}
-      </Link>
+    <div className="space-y-7">
+      {fromExam && (
+        <Link
+          href={`/papers/${fromExam.slug}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" /> Back to {fromExam.title}
+        </Link>
+      )}
+
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+        <Link href="/study" className="font-medium hover:text-foreground hover:underline">
+          Study
+        </Link>
+        {subject && (
+          <>
+            <span aria-hidden="true">›</span>
+            <span>{subject.name}</span>
+          </>
+        )}
+        <span aria-hidden="true">›</span>
+        <span className="font-semibold text-foreground">{topic.name}</span>
+      </nav>
+
+      {/* Topic Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Badge tone="primary">{ts(topic.subject)}</Badge>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{l(topic.name, locale)}</h1>
-          <p className="mt-1 text-muted">{t("meta", { concepts: conceptIds.length, questions: questionIds.length })}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {subject && <Badge tone="primary">{subject.name}</Badge>}
+            {topic.studyOnly && (
+              <Badge tone="accent">
+                <Sparkles className="size-3" aria-hidden="true" /> Study only
+              </Badge>
+            )}
+          </div>
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{topic.name}</h1>
+          <p className="mt-1 text-xs text-muted telemetry">
+            {topic.subtopics.length} subtopics · {topic.questionCount} primary Qs
+            {topic.secondaryCount > 0 ? ` · ${topic.secondaryCount} related` : ""}
+            {program ? ` · ${program.toUpperCase()} papers only` : " · BBA + MBA papers"}
+          </p>
         </div>
+
         <div className="flex flex-wrap gap-2">
           <BookmarkButton itemType="topic" itemId={topic.id} />
-          {practice && (
-            <Link href={`/test/${practice.id}`} className={buttonVariants({ size: "sm" })}>
-              <PlayCircle /> {practice.kind === "topic" ? t("practise") : t("practiseSection")}
-            </Link>
+          {!topic.studyOnly && topic.questionCount > 0 && (
+            <>
+              <Link
+                href={`/solve/topic/${topic.slug}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <BookOpenCheck className="size-4" aria-hidden="true" />
+                Practice
+              </Link>
+              <StartAttemptButton
+                size="sm"
+                request={{ kind: "topic", topic: topic.id, limit: 20, resume: true }}
+              >
+                <Timer className="size-4" aria-hidden="true" />
+                Timed drill
+              </StartAttemptButton>
+            </>
           )}
         </div>
       </div>
 
-      <section aria-labelledby="concepts-h" className="space-y-4">
-        <h2 id="concepts-h" className="text-xl font-bold">{t("concepts")}</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {conceptIds.map((cid) => {
-            const note = notes[cid];
-            const c = cmap.get(cid);
-            if (!note || !c) return null;
-            return (
-              <Card key={cid} className="p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-bold">{l(c.name, locale)}</h3>
-                  <Badge tone={c.kind === "formula" ? "secondary" : c.kind === "rule" ? "primary" : "neutral"}>{t(`kind.${c.kind}`)}</Badge>
-                </div>
-                <MathText as="p" text={l(note.summary, locale)} className="mt-2 text-muted" />
-                <ul className="mt-4 space-y-2.5">
-                  {note.points.map((p, i) => (
-                    <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed">
-                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                      <MathText text={l(p, locale)} />
-                    </li>
-                  ))}
-                </ul>
-                {note.tip && (
-                  <p className="mt-4 flex gap-2 rounded-lg bg-secondary-tint p-3 text-sm">
-                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden="true" />
-                    <MathText text={l(note.tip, locale)} />
+      {/* Difficulty Telemetry Bar */}
+      {!topic.studyOnly && topic.questionCount > 0 && (
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-4">
+              <span>
+                Easy <strong className="text-success telemetry">{easy}</strong>
+              </span>
+              <span>
+                Medium <strong className="text-primary telemetry">{medium}</strong>
+              </span>
+              <span>
+                Hard <strong className="text-error telemetry">{hard}</strong>
+              </span>
+            </div>
+            <span className="text-muted telemetry">{topic.questionCount} total primary Qs</span>
+          </div>
+          <div
+            aria-label="Difficulty distribution"
+            className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-surface-2"
+          >
+            <div className="bg-success" style={{ width: `${(easy / diffTotal) * 100}%` }} />
+            <div className="bg-primary" style={{ width: `${(medium / diffTotal) * 100}%` }} />
+            <div className="bg-error" style={{ width: `${(hard / diffTotal) * 100}%` }} />
+          </div>
+        </Card>
+      )}
+
+      {/* Study-only placeholder */}
+      {topic.studyOnly && (
+        <Card className="border-dashed p-6">
+          <p className="font-semibold">Study guide coming soon</p>
+          <p className="mt-1 text-sm text-muted">
+            This foundational topic is reserved for guided study notes and writing frameworks.
+          </p>
+        </Card>
+      )}
+
+      {/* Subtopics */}
+      {topic.subtopics.length > 0 && (
+        <section aria-labelledby="subtopics-h" className="space-y-3">
+          <h2 id="subtopics-h" className="text-lg font-bold">
+            Subtopics
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {topic.subtopics.map((st) => (
+              <Card key={st.id} className="flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold">{st.name}</h3>
+                  <p className="mt-0.5 text-xs text-muted telemetry">
+                    {st.questionCount} {st.questionCount === 1 ? "question" : "questions"}
                   </p>
+                </div>
+                {st.questionCount > 0 && (
+                  <div className="flex shrink-0 gap-1.5">
+                    <Link
+                      href={`/solve/subtopic/${st.slug}`}
+                      className={buttonVariants({ variant: "outline", size: "sm" })}
+                    >
+                      Practice
+                    </Link>
+                    <StartAttemptButton
+                      variant="ghost"
+                      size="sm"
+                      request={{ kind: "subtopic", subtopic: st.id, resume: true }}
+                    >
+                      Timed
+                    </StartAttemptButton>
+                  </div>
                 )}
               </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      <WorkedExamples questions={questions} groups={groups} />
-
-      {related.length > 0 && (
-        <section aria-labelledby="related-h">
-          <h2 id="related-h" className="mb-3 text-xl font-bold">{t("related")}</h2>
-          <div className="flex flex-wrap gap-2">
-            {related.map((r) => (
-              <Link key={r.id} href={`/study/${r.id}`} className="rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-medium hover:border-primary hover:text-primary">
-                {l(r.name, locale)}
-              </Link>
             ))}
           </div>
         </section>
+      )}
+
+      <WorkedExamples questions={qPage.items} />
+
+      {/* Prev / Next Topic Navigation in Module Order */}
+      {(prevTopic || nextTopic) && (
+        <nav
+          aria-label={t("related")}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-sm font-semibold"
+        >
+          {prevTopic ? (
+            <Link
+              href={`/study/${prevTopic.slug}`}
+              className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-primary"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span>{prevTopic.name}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {nextTopic && (
+            <Link
+              href={`/study/${nextTopic.slug}`}
+              className="inline-flex items-center gap-1.5 text-primary hover:underline"
+            >
+              <span>{nextTopic.name}</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
+        </nav>
       )}
     </div>
   );

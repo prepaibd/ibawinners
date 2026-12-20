@@ -1,0 +1,273 @@
+{
+ "difficulties": [
+  "easy",
+  "medium",
+  "hard"
+ ],
+ "question_formats": [
+  {
+   "id": "problem_solving",
+   "subject_ids": [
+    "mathematics"
+   ]
+  },
+  {
+   "id": "data_sufficiency",
+   "subject_ids": [
+    "mathematics",
+    "analytical"
+   ]
+  },
+  {
+   "id": "data_interpretation",
+   "subject_ids": [
+    "mathematics",
+    "analytical"
+   ]
+  },
+  {
+   "id": "error_identification",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "sentence_correction",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "fill_in_the_blank",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "cloze_passage",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "reading_comprehension",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "synonym_antonym",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "word_usage_sets",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "word_list",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "analogy",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "sentence_arrangement",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "sentence_rewriting",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "passage_editing",
+   "subject_ids": [
+    "language"
+   ]
+  },
+  {
+   "id": "puzzle_set",
+   "subject_ids": [
+    "analytical"
+   ]
+  },
+  {
+   "id": "standalone_logic",
+   "subject_ids": [
+    "analytical"
+   ]
+  },
+  {
+   "id": "critical_reasoning",
+   "subject_ids": [
+    "analytical"
+   ]
+  },
+  {
+   "id": "long_composition",
+   "subject_ids": [
+    "writing"
+   ]
+  },
+  {
+   "id": "short_composition",
+   "subject_ids": [
+    "writing"
+   ]
+  },
+  {
+   "id": "guided_prompt",
+   "subject_ids": [
+    "writing"
+   ]
+  },
+  {
+   "id": "translation",
+   "subject_ids": [
+    "writing"
+   ]
+  },
+  {
+   "id": "sentence_editing",
+   "subject_ids": [
+    "writing"
+   ]
+  }
+ ],
+ "question_types": [
+  {
+   "id": "analogy",
+   "count": 60
+  },
+  {
+   "id": "analytical-reasoning",
+   "count": 436
+  },
+  {
+   "id": "antonym",
+   "count": 47
+  },
+  {
+   "id": "argument",
+   "count": 2
+  },
+  {
+   "id": "bangla-descriptive",
+   "count": 8
+  },
+  {
+   "id": "critical-reasoning",
+   "count": 113
+  },
+  {
+   "id": "data-interpretation",
+   "count": 8
+  },
+  {
+   "id": "data-sufficiency",
+   "count": 78
+  },
+  {
+   "id": "error-identification",
+   "count": 120
+  },
+  {
+   "id": "essay",
+   "count": 74
+  },
+  {
+   "id": "fill-blank",
+   "count": 295
+  },
+  {
+   "id": "odd-one-out",
+   "count": 18
+  },
+  {
+   "id": "passage-completion",
+   "count": 5
+  },
+  {
+   "id": "problem-solving",
+   "count": 1186
+  },
+  {
+   "id": "puzzle",
+   "count": 60
+  },
+  {
+   "id": "reading-comp",
+   "count": 208
+  },
+  {
+   "id": "rewriting",
+   "count": 5
+  },
+  {
+   "id": "sentence-completion",
+   "count": 22
+  },
+  {
+   "id": "sentence-correction",
+   "count": 147
+  },
+  {
+   "id": "sentence-making",
+   "count": 5
+  },
+  {
+   "id": "sentence-sequence",
+   "count": 10
+  },
+  {
+   "id": "situation-response",
+   "count": 6
+  },
+  {
+   "id": "synonym",
+   "count": 85
+  },
+  {
+   "id": "translation",
+   "count": 7
+  },
+  {
+   "id": "word-forms",
+   "count": 27
+  },
+  {
+   "id": "word-substitution",
+   "count": 10
+  },
+  {
+   "id": "word-usage",
+   "count": 83
+  }
+ ],
+ "answer_types": [
+  "single_choice",
+  "multi_choice",
+  "free_response",
+  "open_ended"
+ ],
+ "question_statuses": [
+  "ok",
+  "question_error"
+ ],
+ "programs": [
+  "bba",
+  "mba"
+ ]
+}

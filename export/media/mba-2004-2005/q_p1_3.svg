@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="43.3 28.3 253.3 183.3" width="253" height="183"><rect x="43.3" y="28.3" width="253.3" height="183.3" fill="#FFFFFF"/>
+  <rect width="340" height="240" fill="#FFFFFF"/>
+  <!-- Shaded lens intersection via explicit arcs -->
+  <path d="M 170 57.08 A 72 72 0 0 1 170 182.92 A 72 72 0 0 1 170 57.08 Z" fill="#475569" stroke="none"/>
+  <!-- Crisp outlines on top -->
+  <circle cx="135" cy="120" r="72" fill="none" stroke="#111827" stroke-width="2.2"/>
+  <circle cx="205" cy="120" r="72" fill="none" stroke="#111827" stroke-width="2.2"/>
+</svg>

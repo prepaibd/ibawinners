@@ -12,7 +12,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, UUIDPrimaryKeyMixin
@@ -53,7 +53,12 @@ class QuestionReport(UUIDPrimaryKeyMixin, Base):
     user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
-    question_id: Mapped[str] = mapped_column(String(100), index=True)
+    question_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("questions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
     reason: Mapped[str] = mapped_column(String(32))
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -68,18 +73,18 @@ class AiThread(UUIDPrimaryKeyMixin, Base):
         # NULL question_id (general threads) never collides, so this only binds question threads.
         UniqueConstraint("user_id", "question_id"),
         Index("ix_ai_threads_user_updated", "user_id", "updated_at"),
+        Index("ix_ai_threads_question_id", "question_id"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
     )
     kind: Mapped[str] = mapped_column(String(16))  # "question" | "general"
-    question_id: Mapped[str | None] = mapped_column(String(100))
+    question_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("questions.id", ondelete="SET NULL"), nullable=True
+    )
     title: Mapped[str] = mapped_column(String(200))
-    # Snapshot of the question (QuestionContext JSON) so the thread can be shown and
-    # continued from the AI Tutor page without the paper being loaded.
-    context: Mapped[dict | None] = mapped_column(JSONB)
-    chosen: Mapped[str | None] = mapped_column(String(1))
+    chosen: Mapped[str | None] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

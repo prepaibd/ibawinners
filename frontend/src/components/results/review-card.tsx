@@ -1,159 +1,199 @@
 "use client";
-import { Check, Flag, Lightbulb, Minus, Sparkles, TriangleAlert, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Flag,
+  HelpCircle,
+  MinusCircle,
+  Sparkles,
+  XCircle,
+} from "lucide-react";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
+import { DataTable, GroupStimulus, QuestionImages } from "@/components/shared/question-stimulus";
+import { RichMathText } from "@/components/shared/rich-math-text";
+import { SolutionCard } from "@/components/shared/solution-card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { fmtScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { LNode, ReviewQuestion, RunnerGroup } from "@/components/exam/payload";
-
-export type Lang = "en" | "bn";
-export type Outcome = "correct" | "wrong" | "blank" | "unscored";
-
-export function outcomeOf(q: ReviewQuestion, chosen: string | null | undefined): Outcome {
-  if (!q.scored) return "unscored";
-  if (!chosen) return "blank";
-  return q.accepted.includes(chosen) ? "correct" : "wrong";
-}
+import type { AttemptReviewItem, ReviewGroup } from "@/types/api";
 
 export function ReviewCard({
-  q,
   index,
+  label,
+  item,
   group,
-  chosen,
-  essay,
-  lang,
-  showAttempt = true,
-  defaultOpen,
+  groupContinued = false,
   onAskAi,
   onReport,
 }: {
-  q: ReviewQuestion;
-  index?: number;
-  group?: RunnerGroup;
-  chosen?: string | null;
-  essay?: string;
-  lang: Lang;
-  showAttempt?: boolean;
-  defaultOpen?: boolean;
-  /** Shown as "Ask AI" / "Report" actions when provided. */
-  onAskAi?: () => void;
-  onReport?: () => void;
+  index: number;
+  /** Display label from the results page (e.g. "12" or "W1" for writing). */
+  label?: string;
+  item: AttemptReviewItem;
+  group: ReviewGroup | null;
+  /** Same passage as the card above: don't repeat the passage, just say so. */
+  groupContinued?: boolean;
+  onAskAi: () => void;
+  onReport: () => void;
 }) {
-  const t = useTranslations("results.review");
-  const outcome = outcomeOf(q, chosen);
-  const [open, setOpen] = useState(defaultOpen ?? outcome === "wrong");
-  const pick = (n?: LNode) => (n ? (lang === "bn" && n.bn ? n.bn : n.en) : null);
-  const chip = {
-    correct: <Badge tone="success"><Check className="size-3" />{t("correct")}</Badge>,
-    wrong: <Badge tone="error"><X className="size-3" />{t("wrong")}</Badge>,
-    blank: <Badge tone="neutral"><Minus className="size-3" />{t("skipped")}</Badge>,
-    unscored: <Badge tone="neutral">{q.type === "essay" ? t("selfReview") : t("notScored")}</Badge>,
-  }[outcome];
+  const { question: q, answer, solution, groupSolution } = item;
+  const emptyStem = !q.stem.trim();
+
+  const badgeTone =
+    answer.outcome === "correct" ? "success" : answer.outcome === "wrong" ? "accent" : "neutral";
+
+  const OutcomeIcon =
+    answer.outcome === "correct"
+      ? CheckCircle2
+      : answer.outcome === "wrong"
+        ? XCircle
+        : answer.outcome === "blank"
+          ? MinusCircle
+          : HelpCircle;
+
+  const outcomeLabel =
+    answer.outcome === "correct"
+      ? `Correct (+${fmtScore(answer.marksAwarded)})`
+      : answer.outcome === "wrong"
+        ? `Wrong (${fmtScore(answer.marksAwarded)})`
+        : answer.outcome === "blank"
+          ? "Blank (0)"
+          : "Unscored";
+
+  const correctSet = new Set(solution?.correctOptions ?? []);
+  const selectedSet = new Set(answer.selectedOptions);
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold">{index !== undefined ? t("q", { n: index }) : q.paperTitle}</span>
-        {showAttempt && chip}
-        {q.topicName && <Badge tone="primary">{q.topicName}</Badge>}
-        <span className="ml-auto"><BookmarkButton itemType="question" itemId={q.id} compact /></span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-muted tabular">
+            {label?.startsWith("W") ? label : `Q${label ?? q.number ?? index + 1}`}
+          </span>
+          <Badge tone={badgeTone}>
+            <OutcomeIcon className="size-3.5" aria-hidden="true" />
+            {outcomeLabel}
+          </Badge>
+          {answer.isFlagged && (
+            <Badge tone="accent">
+              <Flag className="size-3" aria-hidden="true" /> Flagged
+            </Badge>
+          )}
+          {q.status === "question_error" && (
+            <Badge tone="accent">
+              <AlertTriangle className="size-3" aria-hidden="true" /> Question error
+            </Badge>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <BookmarkButton itemType="question" itemId={q.id} compact />
+          <Button variant="outline" size="sm" onClick={onAskAi}>
+            <Sparkles className="size-4 text-primary" aria-hidden="true" /> Ask AI
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onReport}>
+            Report
+          </Button>
+        </div>
       </div>
-      {!showAttempt && <p className="mt-1 text-xs text-muted">{q.sectionName} · Q{q.number}</p>}
 
-      {group?.passage && (
-        <details className="mt-4 rounded-lg border border-border bg-surface-2 text-sm">
-          <summary className="cursor-pointer px-3 py-2 font-semibold">{t("passage")}</summary>
-          <div className="max-h-72 overflow-y-auto px-3 pb-3 leading-relaxed text-muted">{group.passage}</div>
-        </details>
+      {group && !groupContinued && (
+        <GroupStimulus group={group} hideInstruction={emptyStem} className="mt-4" />
       )}
-      {group?.instruction && <div className="mt-3 text-sm italic text-muted">{group.instruction}</div>}
-      <div className="mt-3 font-medium leading-relaxed">
-        {q.label && <span className="mr-1 font-bold">{q.label}.</span>}
-        {q.stem}
+      {/* Standalone questions sit in a material-less group too: only mention a shared passage
+          when there is a passage, word box, table or image to share. */}
+      {group &&
+        groupContinued &&
+        (group.passage?.trim() || group.wordBox?.length || group.table || group.image) && (
+          <p className="mt-3 text-xs italic text-muted">
+            Uses the same passage as the question above.
+          </p>
+        )}
+
+      <div className="mt-4">
+        <QuestionImages images={q.images} placement="above_stem" />
+        {emptyStem ? (
+          group?.instruction ? (
+            <RichMathText
+              as="div"
+              text={group.instruction}
+              className="text-[15px] leading-relaxed"
+            />
+          ) : null
+        ) : (
+          <RichMathText as="div" text={q.stem} className="text-[15px] leading-relaxed" />
+        )}
+        {q.table && <DataTable data={q.table} className="mt-3" />}
+        <QuestionImages images={q.images} placement="below_stem" />
       </div>
 
-      {q.type === "essay" ? (
-        showAttempt && (
-          <div className="mt-3 whitespace-pre-wrap rounded-lg bg-surface-2 p-3 text-sm">{essay?.trim() ? essay : <span className="text-muted">{t("noEssay")}</span>}</div>
-        )
-      ) : (
-        <ul className="mt-3 space-y-1.5">
-          {q.options.map((o) => {
-            const right = (showAttempt || open) && q.accepted.includes(o.label);
-            const mine = chosen === o.label;
+      {/* Options review */}
+      {q.options.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {q.options.map((opt) => {
+            const isCorrect = correctSet.has(opt.label);
+            const isPicked = selectedSet.has(opt.label);
             return (
               <li
-                key={o.label}
+                key={opt.label}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm",
-                  right ? "border-success bg-success-tint" : mine ? "border-error bg-error-tint" : "border-transparent",
+                  "flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-sm",
+                  isCorrect
+                    ? "border-success bg-success-tint/60 font-medium"
+                    : isPicked
+                      ? "border-error bg-error-tint/60"
+                      : "border-border bg-surface",
                 )}
               >
-                <span className={cn("grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold", right ? "bg-success text-white dark:text-background" : mine ? "bg-error text-white dark:text-background" : "border border-border text-muted")} aria-hidden="true">
-                  {right ? <Check className="size-3.5" /> : mine ? <X className="size-3.5" /> : o.label}
+                <span
+                  className={cn(
+                    "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold",
+                    isCorrect
+                      ? "border-success bg-success text-white"
+                      : isPicked
+                        ? "border-error bg-error text-white"
+                        : "border-border text-muted",
+                  )}
+                >
+                  {opt.label}
                 </span>
-                <span className="flex-1">{o.node}</span>
-                {mine && showAttempt && <span className="text-xs font-semibold text-muted">{t("yourAnswer")}</span>}
+                <div className="min-w-0 flex-1">
+                  <RichMathText text={opt.text || ""} />
+                </div>
+                {isCorrect && (
+                  <span className="shrink-0 text-xs font-semibold text-success">Correct</span>
+                )}
+                {!isCorrect && isPicked && (
+                  <span className="shrink-0 text-xs font-semibold text-error">Your pick</span>
+                )}
               </li>
             );
           })}
         </ul>
       )}
 
-      {q.statusReason && (
-        <p className="mt-3 flex gap-2 rounded-lg bg-warning-tint p-3 text-sm">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-          <span>{pick(q.statusReason)}</span>
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-sm font-semibold text-primary hover:underline">
-          {open ? t("hideSolution") : t("showSolution")}
-        </button>
-        {onAskAi && q.type !== "essay" && (
-          <button type="button" onClick={onAskAi} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-            <Sparkles className="size-4" aria-hidden="true" /> {t("askAi")}
-          </button>
-        )}
-        {onReport && (
-          <button type="button" onClick={onReport} className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground">
-            <Flag className="size-3.5" aria-hidden="true" /> {t("report")}
-          </button>
-        )}
-      </div>
-      {open && (
-        <div className="mt-3 space-y-3 border-t border-border pt-3">
-          <div lang={lang === "bn" && q.explanation?.bn ? "bn" : "en"} className="leading-relaxed">{pick(q.explanation) ?? <span className="text-muted">{t("noExplanation")}</span>}</div>
-          {q.trick && (
-            <p className="flex gap-2 rounded-lg bg-secondary-tint p-3 text-sm">
-              <Lightbulb className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden="true" />
-              <span><b>{t("trick")}: </b>{pick(q.trick)}</span>
+      {/* Free response / Essay answer summary */}
+      {q.options.length === 0 && (
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-sm">
+            <p className="text-xs font-semibold text-muted">Your answer</p>
+            <p className="mt-1 whitespace-pre-line font-medium">
+              {answer.selectedOptions.length > 0
+                ? answer.selectedOptions.join(", ")
+                : answer.answerText?.trim() || "— (Left blank)"}
             </p>
-          )}
-          {q.trap && (
-            <p className="flex gap-2 rounded-lg bg-warning-tint p-3 text-sm">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-              <span><b>{t("trap")}: </b>{pick(q.trap)}</span>
-            </p>
+          </div>
+          {solution?.answerText && (
+            <div className="rounded-xl border border-success/40 bg-success-tint/40 p-3 text-sm">
+              <p className="text-xs font-semibold text-success">Official answer</p>
+              <p className="mt-1 font-bold text-success">{solution.answerText}</p>
+            </div>
           )}
         </div>
       )}
-    </Card>
-  );
-}
 
-export function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
-  const t = useTranslations("results.review");
-  return (
-    <div role="group" aria-label={t("language")} className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs font-semibold">
-      {(["en", "bn"] as const).map((l) => (
-        <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)} className={cn("rounded-md px-3 py-1.5", lang === l ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground")}>
-          {l === "en" ? "English" : "বাংলা"}
-        </button>
-      ))}
-    </div>
+      <SolutionCard solution={solution} groupSolution={groupSolution} className="mt-4" />
+    </Card>
   );
 }

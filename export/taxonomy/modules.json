@@ -1,0 +1,222 @@
+[
+ {
+  "id": "number-system",
+  "subject_id": "mathematics",
+  "name": "Number System",
+  "order": 1,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 231
+ },
+ {
+  "id": "algebra",
+  "subject_id": "mathematics",
+  "name": "Algebra",
+  "order": 2,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 189
+ },
+ {
+  "id": "arithmetic",
+  "subject_id": "mathematics",
+  "name": "Arithmetic & Commercial Math",
+  "order": 3,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 309
+ },
+ {
+  "id": "word-problems",
+  "subject_id": "mathematics",
+  "name": "Applied Word Problems",
+  "order": 4,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 244
+ },
+ {
+  "id": "sets-counting-probability",
+  "subject_id": "mathematics",
+  "name": "Sets, Counting, Probability & Statistics",
+  "order": 5,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 67
+ },
+ {
+  "id": "geometry",
+  "subject_id": "mathematics",
+  "name": "Geometry",
+  "order": 6,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 191
+ },
+ {
+  "id": "grammar-words-verbs",
+  "subject_id": "language",
+  "name": "Grammar: Words & Verbs",
+  "order": 1,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 179
+ },
+ {
+  "id": "grammar-structure-style",
+  "subject_id": "language",
+  "name": "Grammar: Structure & Style",
+  "order": 2,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 93
+ },
+ {
+  "id": "usage-idioms",
+  "subject_id": "language",
+  "name": "Usage, Idioms & Prepositions",
+  "order": 3,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 161
+ },
+ {
+  "id": "vocabulary",
+  "subject_id": "language",
+  "name": "Vocabulary",
+  "order": 4,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 466
+ },
+ {
+  "id": "reading-discourse",
+  "subject_id": "language",
+  "name": "Reading & Discourse",
+  "order": 5,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 213
+ },
+ {
+  "id": "analytical-puzzles",
+  "subject_id": "analytical",
+  "name": "Analytical Puzzles",
+  "order": 1,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 473
+ },
+ {
+  "id": "critical-reasoning",
+  "subject_id": "analytical",
+  "name": "Critical Reasoning",
+  "order": 2,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 103
+ },
+ {
+  "id": "formal-logic-iq",
+  "subject_id": "analytical",
+  "name": "Formal Logic & IQ",
+  "order": 3,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 59
+ },
+ {
+  "id": "data-sufficiency-interpretation",
+  "subject_id": "analytical",
+  "name": "Data Sufficiency & Interpretation",
+  "order": 4,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 22
+ },
+ {
+  "id": "writing-foundations",
+  "subject_id": "writing",
+  "name": "Writing Foundations",
+  "order": 1,
+  "study_only": true,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 0
+ },
+ {
+  "id": "core-english-essays",
+  "subject_id": "writing",
+  "name": "Core English Essays",
+  "order": 2,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 62
+ },
+ {
+  "id": "guided-functional-writing",
+  "subject_id": "writing",
+  "name": "Guided & Functional Writing",
+  "order": 3,
+  "study_only": false,
+  "program_focus": "all",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 14
+ },
+ {
+  "id": "bangla-translation",
+  "subject_id": "writing",
+  "name": "Bangla & Translation",
+  "order": 4,
+  "study_only": false,
+  "program_focus": "bba_core",
+  "era": null,
+  "ui_collapsed": false,
+  "question_count": 16
+ },
+ {
+  "id": "legacy-writing-formats",
+  "subject_id": "writing",
+  "name": "Legacy Writing Formats",
+  "order": 5,
+  "study_only": false,
+  "program_focus": "all",
+  "era": "2000-2010",
+  "ui_collapsed": true,
+  "question_count": 33
+ }
+]

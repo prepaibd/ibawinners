@@ -1,0 +1,78 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "exams row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "code",
+  "program",
+  "program_name",
+  "institute",
+  "session",
+  "year",
+  "title",
+  "time_allowed",
+  "total_marks",
+  "general_instructions",
+  "question_count"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "code": {
+   "type": "string"
+  },
+  "program": {
+   "enum": [
+    "bba",
+    "mba"
+   ]
+  },
+  "program_name": {
+   "type": "string"
+  },
+  "institute": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "session": {
+   "type": "string"
+  },
+  "year": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "title": {
+   "type": "string"
+  },
+  "time_allowed": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "total_marks": {
+   "type": [
+    "integer",
+    "string",
+    "null"
+   ]
+  },
+  "general_instructions": {
+   "type": [
+    "string",
+    "array",
+    "null"
+   ]
+  },
+  "question_count": {
+   "type": "integer"
+  }
+ }
+}

@@ -1,12 +1,12 @@
 "use client";
 /**
- * Mock persistence for the frontend-only phase: user, attempts, bookmarks and in-progress tests
- * live in localStorage. Each mutation below maps to a future REST call (noted inline).
+ * Client-side auth user & UI preference store.
+ * All learning data (attempts, practice sessions, bookmarks, progress, AI threads)
+ * lives on the FastAPI backend.
  */
 import { useSyncExternalStore } from "react";
-import type { OptionLabel, Program } from "@/types/content";
-import type { ScoreSummary } from "@/lib/scoring";
 import { USE_REAL_AUTH, serverLogout, serverUpdateProfile } from "@/lib/api/auth";
+import type { Program } from "@/types/api";
 
 export interface MockUser {
   id: string;
@@ -19,66 +19,13 @@ export interface MockUser {
   planRenewsAt?: string;
 }
 
-export interface AttemptRecord {
-  id: string;
-  testId: string;
-  testTitle: string;
-  kind: "paper" | "section" | "topic";
-  startedAt: string;
-  submittedAt: string;
-  timeUsedSec: number;
-  answers: Record<string, OptionLabel | null>;
-  essays: Record<string, string>;
-  flagged: string[];
-  score: ScoreSummary;
-  demo?: boolean;
-}
-
-export interface Draft {
-  testId: string;
-  startedAt: number;
-  endsAt: number;
-  current: number;
-  answers: Record<string, OptionLabel | null>;
-  essays: Record<string, string>;
-  flagged: string[];
-}
-
-export interface BookmarkRecord {
-  id: string;
-  itemType: "question" | "topic";
-  itemId: string;
-  createdAt: string;
-}
-
-/** Practice (untimed) progress for one question. */
-export interface PracticeEntry {
-  chosen: OptionLabel | null;
-  essay?: string;
-  /** Unset until checked/revealed. "done" = an unscored question or essay whose solution was opened. */
-  result?: "correct" | "wrong" | "revealed" | "done";
-}
-
-/** A practice session, keyed by scope: a test id, or `retry-<attemptId>` for "practise my mistakes". */
-export interface PracticeSession {
-  scope: string;
-  testId: string;
-  current: number;
-  entries: Record<string, PracticeEntry>;
-  updatedAt: string;
-}
-
 export interface AppState {
   user: MockUser | null;
-  attempts: AttemptRecord[];
-  bookmarks: BookmarkRecord[];
-  drafts: Record<string, Draft>;
-  practice: Record<string, PracticeSession>;
   prefs: { showPracticeClock?: boolean };
 }
 
-const KEY = "iba-winners:v1";
-const INITIAL: AppState = { user: null, attempts: [], bookmarks: [], drafts: {}, practice: {}, prefs: {} };
+const KEY = "iba-winners:v2";
+const INITIAL: AppState = { user: null, prefs: {} };
 
 let state: AppState = INITIAL;
 let loaded = false;
@@ -90,12 +37,11 @@ function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
-      // `aiThreads` was an early local-only chat store; chats now live on the server.
-      const { aiThreads: _legacy, ...saved } = JSON.parse(raw) as Partial<AppState> & { aiThreads?: unknown };
+      const saved = JSON.parse(raw) as Partial<AppState>;
       state = { ...INITIAL, ...saved };
     }
   } catch {
-    /* storage unavailable: keep in-memory state */
+    /* storage unavailable */
   }
 }
 
@@ -131,28 +77,52 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Subscribe to a slice. Selectors must return existing references (no new objects). */
 export function useAppState<T>(selector: (s: AppState) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(getState()), () => selector(INITIAL));
+  return useSyncExternalStore(
+    subscribe,
+    () => selector(getState()),
+    () => selector(INITIAL),
+  );
 }
 
-/** True after the first client render, so pages can avoid flashing empty states during hydration. */
+// Whether the signed-in state is known yet: true once the session check has settled, or straight
+// away with a cached user (or with mock auth). Until then `user === null` may just mean "not yet".
+let authChecked = !USE_REAL_AUTH;
+
+export function markAuthChecked() {
+  if (authChecked) return;
+  authChecked = true;
+  listeners.forEach((l) => l());
+}
+
+export function useAuthKnown() {
+  return useSyncExternalStore(
+    subscribe,
+    () => authChecked || getState().user !== null,
+    () => false,
+  );
+}
+
 export function useHydrated() {
-  return useSyncExternalStore(subscribe, () => true, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 export const actions = {
-  // POST /auth/signup | POST /auth/login | GET /auth/google
   signIn(user: Omit<MockUser, "id" | "plan"> & Partial<Pick<MockUser, "plan">>) {
-    setState((s) => ({ ...s, user: { id: s.user?.id ?? uid(), plan: s.user?.plan ?? "free", ...s.user, ...user } }));
+    setState((s) => ({
+      ...s,
+      user: { id: s.user?.id ?? uid(), plan: s.user?.plan ?? "free", ...s.user, ...user },
+    }));
   },
-  /** Replace the user with the server's view (real-auth mode). */
   setUser(user: MockUser | null) {
     setState((s) => ({ ...s, user }));
   },
-  // PATCH /me
   updateUser(patch: Partial<MockUser>) {
     setState((s) => (s.user ? { ...s, user: { ...s.user, ...patch } } : s));
     if (USE_REAL_AUTH) {
@@ -162,60 +132,9 @@ export const actions = {
       }
     }
   },
-  // POST /auth/logout
   signOut() {
     setState((s) => ({ ...s, user: null }));
     if (USE_REAL_AUTH) void serverLogout();
-  },
-  // PUT /attempts/drafts/:testId
-  saveDraft(draft: Draft) {
-    setState((s) => ({ ...s, drafts: { ...s.drafts, [draft.testId]: draft } }));
-  },
-  discardDraft(testId: string) {
-    setState((s) => {
-      const { [testId]: _, ...rest } = s.drafts;
-      return { ...s, drafts: rest };
-    });
-  },
-  // POST /attempts
-  addAttempt(a: Omit<AttemptRecord, "id">) {
-    const rec = { ...a, id: uid() };
-    setState((s) => {
-      const { [a.testId]: _, ...drafts } = s.drafts;
-      return { ...s, attempts: [rec, ...s.attempts], drafts };
-    });
-    return rec;
-  },
-  addAttempts(list: Omit<AttemptRecord, "id">[]) {
-    setState((s) => ({ ...s, attempts: [...list.map((a) => ({ ...a, id: uid() })), ...s.attempts] }));
-  },
-  clearDemoAttempts() {
-    setState((s) => ({ ...s, attempts: s.attempts.filter((a) => !a.demo) }));
-  },
-  // POST /bookmarks | DELETE /bookmarks/:id
-  toggleBookmark(itemType: BookmarkRecord["itemType"], itemId: string) {
-    setState((s) => {
-      const exists = s.bookmarks.find((b) => b.itemType === itemType && b.itemId === itemId);
-      return {
-        ...s,
-        bookmarks: exists
-          ? s.bookmarks.filter((b) => b !== exists)
-          : [{ id: uid(), itemType, itemId, createdAt: new Date().toISOString() }, ...s.bookmarks],
-      };
-    });
-  },
-  // PUT /practice/:scope (later)
-  practiceUpdate(scope: string, testId: string, fn: (p: PracticeSession) => PracticeSession) {
-    setState((s) => {
-      const prev = s.practice[scope] ?? { scope, testId, current: 0, entries: {}, updatedAt: "" };
-      return { ...s, practice: { ...s.practice, [scope]: { ...fn(prev), updatedAt: new Date().toISOString() } } };
-    });
-  },
-  practiceReset(scope: string) {
-    setState((s) => {
-      const { [scope]: _, ...rest } = s.practice;
-      return { ...s, practice: rest };
-    });
   },
   setPref(patch: Partial<AppState["prefs"]>) {
     setState((s) => ({ ...s, prefs: { ...s.prefs, ...patch } }));

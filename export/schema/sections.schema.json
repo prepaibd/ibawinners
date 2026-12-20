@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "sections row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "exam_id",
+  "part_no",
+  "part_label",
+  "part_marks_display",
+  "part_instruction",
+  "section_no",
+  "label",
+  "marks_display",
+  "subject_id",
+  "order",
+  "question_count"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "exam_id": {
+   "type": "string"
+  },
+  "part_no": {
+   "type": "integer"
+  },
+  "part_label": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "part_marks_display": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "part_instruction": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "section_no": {
+   "type": "integer"
+  },
+  "label": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "marks_display": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "subject_id": {
+   "type": "string"
+  },
+  "order": {
+   "type": "integer"
+  },
+  "question_count": {
+   "type": "integer"
+  }
+ }
+}

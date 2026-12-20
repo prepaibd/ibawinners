@@ -1,29 +1,11 @@
 /**
- * Ask AI + question reports, served by the FastAPI backend (same base URL and cookie session
- * as auth). The Gemini key never reaches the browser.
+ * Ask AI + question reports, served by the FastAPI backend (Phase 4: canonical questionId
+ * UUID/slug; context is loaded authoritatively from PostgreSQL on the server).
  */
-import { AUTH_API_URL, USE_REAL_AUTH } from "@/lib/api/auth";
-import type { OptionLabel } from "@/types/content";
+import type { AiChip, AiQuestionContext, ReportReason } from "@/types/api";
+import { ApiError, apiDelete, apiGet, apiPost } from "./http";
 
-/** Plain-text question context sent with every request (see backend QuestionContext). */
-export interface AiContext {
-  questionId: string;
-  paperTitle: string;
-  sectionName: string;
-  type: string;
-  instruction: string | null;
-  passage: string | null;
-  stem: string;
-  options: { label: OptionLabel; text: string }[];
-  accepted: OptionLabel[];
-  status: "ok" | "defective" | "multipleValid";
-  statusReason: string | null;
-  explanation: string | null;
-  trick: string | null;
-  trap: string | null;
-}
-
-export type AiChip = "explain" | "why_wrong" | "shortcut" | "similar";
+export type { AiChip, AiQuestionContext, ReportReason };
 
 export interface AiUsage {
   available: boolean;
@@ -33,10 +15,10 @@ export interface AiUsage {
   messagesLeft: number;
 }
 
-/** Stable codes the UI switches on. */
 export type AiErrorCode =
-  | "not_configured" // frontend built without the backend URL
+  | "not_configured"
   | "not_authenticated"
+  | "premium_required"
   | "ai_limit_reached"
   | "ai_busy"
   | "ai_unavailable"
@@ -51,45 +33,45 @@ export class AiError extends Error {
   }
 }
 
-export const AI_ENABLED = USE_REAL_AUTH;
+export const AI_ENABLED = true;
 
-async function call(method: "GET" | "POST" | "DELETE", path: string, body?: unknown, retried = false): Promise<Response> {
-  if (!AI_ENABLED) throw new AiError("not_configured");
-  let res: Response;
-  try {
-    res = await fetch(`${AUTH_API_URL}${path}`, {
-      method,
-      credentials: "include",
-      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new AiError("network");
+const KNOWN_CODES: AiErrorCode[] = [
+  "not_authenticated",
+  "premium_required",
+  "ai_limit_reached",
+  "ai_busy",
+  "ai_unavailable",
+  "ai_failed",
+  "rate_limited",
+  "not_found",
+  "network",
+];
+
+function mapError(err: unknown): AiError {
+  if (err instanceof AiError) return err;
+  if (err instanceof ApiError) {
+    if (err.status === 0) return new AiError("network");
+    if (err.status === 401) return new AiError("not_authenticated");
+    if (err.status === 403 && err.code === "premium_required") return new AiError("premium_required");
+    if (err.status === 404) return new AiError("not_found");
+    if (KNOWN_CODES.includes(err.code as AiErrorCode)) return new AiError(err.code as AiErrorCode);
+    return new AiError("ai_unavailable");
   }
-  if (res.status === 401 && !retried) {
-    // Access token expired: refresh once, then retry.
-    const r = await fetch(`${AUTH_API_URL}/auth/refresh`, { method: "POST", credentials: "include" }).catch(() => null);
-    if (r?.ok) return call(method, path, body, true);
-  }
-  if (!res.ok) {
-    const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code;
-    if (res.status === 401) throw new AiError("not_authenticated");
-    if (res.status === 404) throw new AiError("not_found");
-    const known: AiErrorCode[] = ["ai_limit_reached", "ai_busy", "ai_unavailable", "ai_failed", "rate_limited"];
-    throw new AiError(known.includes(code as AiErrorCode) ? (code as AiErrorCode) : "ai_unavailable");
-  }
-  return res;
+  return new AiError("network");
 }
 
-export async function fetchAiUsage(): Promise<AiUsage> {
-  return (await call("GET", "/ai/usage")).json();
+async function wrap<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    throw mapError(err);
+  }
 }
 
 export interface ChatMessage {
   id: string;
   role: "user" | "model";
   text: string;
-  /** Starter chip that produced this user turn (the UI shows its translated label). */
   chip?: AiChip | null;
   createdAt: string;
 }
@@ -98,6 +80,7 @@ export interface ThreadSummary {
   id: string;
   kind: "question" | "general";
   questionId: string | null;
+  questionSlug: string | null;
   title: string;
   subtitle: string;
   preview: string;
@@ -106,46 +89,58 @@ export interface ThreadSummary {
 }
 
 export interface ThreadDetail extends ThreadSummary {
-  context: AiContext | null;
-  chosen: OptionLabel | null;
+  question: AiQuestionContext | null;
+  chosen: string | null;
   messages: ChatMessage[];
 }
 
+export const fetchAiUsage = (): Promise<AiUsage> => wrap(() => apiGet<AiUsage>("/ai/usage"));
+
 /**
- * Question chats send `context` (the server finds the thread by question id); general chats
- * send `threadId` to continue or nothing to start one. History lives on the server.
+ * Question chats send `questionId` (UUID or slug; server loads context from PostgreSQL);
+ * general chats send `threadId` to continue or nothing to start one.
  */
-export async function askAi(req: {
-  context?: AiContext;
+export function askAi(req: {
+  questionId?: string | null;
   threadId?: string | null;
   chip?: AiChip;
   message?: string;
-  chosen?: OptionLabel | null;
+  chosen?: string | null;
   lang: "en" | "bn";
-}): Promise<{ reply: string; cached: boolean; usage: AiUsage; threadId: string; title: string; messages: ChatMessage[] }> {
-  const { chosen, threadId, ...rest } = req;
-  return (await call("POST", "/ai/ask", { ...rest, ...(chosen ? { chosen } : {}), ...(threadId ? { threadId } : {}) })).json();
+}): Promise<{
+  reply: string;
+  cached: boolean;
+  usage: AiUsage;
+  threadId: string;
+  title: string;
+  messages: ChatMessage[];
+}> {
+  const { questionId, threadId, chosen, ...rest } = req;
+  return wrap(() =>
+    apiPost("/ai/ask", {
+      ...rest,
+      ...(questionId ? { questionId } : {}),
+      ...(threadId ? { threadId } : {}),
+      ...(chosen ? { chosen } : {}),
+    }),
+  );
 }
 
-export async function listThreads(kind?: ThreadSummary["kind"]): Promise<ThreadSummary[]> {
-  return (await call("GET", `/ai/threads?limit=100${kind ? `&kind=${kind}` : ""}`)).json();
-}
+export const listThreads = (kind?: ThreadSummary["kind"]): Promise<ThreadSummary[]> =>
+  wrap(() => apiGet<ThreadSummary[]>("/ai/threads", { limit: 100, kind }));
 
-export async function getThread(id: string): Promise<ThreadDetail> {
-  return (await call("GET", `/ai/threads/${encodeURIComponent(id)}`)).json();
-}
+export const getThread = (id: string): Promise<ThreadDetail> =>
+  wrap(() => apiGet<ThreadDetail>(`/ai/threads/${encodeURIComponent(id)}`));
 
-/** The student's saved chat for a question, or null if they haven't asked about it yet. */
-export async function getQuestionThread(questionId: string): Promise<ThreadDetail | null> {
-  return (await call("GET", `/ai/threads/question?questionId=${encodeURIComponent(questionId)}`)).json();
-}
+export const getQuestionThread = (questionId: string): Promise<ThreadDetail | null> =>
+  wrap(() => apiGet<ThreadDetail | null>("/ai/threads/question", { questionId }));
 
-export async function deleteThread(id: string): Promise<void> {
-  await call("DELETE", `/ai/threads/${encodeURIComponent(id)}`);
-}
+export const deleteThread = (id: string): Promise<void> =>
+  wrap(() => apiDelete<void>(`/ai/threads/${encodeURIComponent(id)}`));
 
-export type ReportReason = "wrong_answer" | "typo" | "unclear_solution" | "ai_wrong" | "other";
-
-export async function reportQuestion(questionId: string, reason: ReportReason, note: string): Promise<void> {
-  await call("POST", "/reports", { questionId, reason, note: note.trim() || undefined });
-}
+export const reportQuestion = (
+  questionId: string,
+  reason: ReportReason,
+  note: string,
+): Promise<void> =>
+  wrap(() => apiPost<void>("/reports", { questionId, reason, note: note.trim() || undefined }));

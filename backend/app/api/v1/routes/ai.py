@@ -50,7 +50,7 @@ async def list_threads(
 # Declared before /threads/{thread_id} so "question" isn't parsed as an id.
 @router.get("/threads/question", response_model=ThreadOut | None)
 async def get_question_thread(
-    user: CurrentUser, db: DbSession, question_id: str = Query(alias="questionId", max_length=100)
+    user: CurrentUser, db: DbSession, question_id: str = Query(alias="questionId", max_length=120)
 ) -> ThreadOut | None:
     return await ai_tutor.get_question_thread(db, user, question_id)
 

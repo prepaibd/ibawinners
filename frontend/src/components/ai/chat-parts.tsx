@@ -9,7 +9,8 @@ import { googleLoginUrl } from "@/lib/api/auth";
 import { cn } from "@/lib/utils";
 import { AiReply } from "./ai-reply";
 
-const signInHref = () => googleLoginUrl(window.location.pathname + window.location.search);
+const signInHref = () =>
+  googleLoginUrl(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/tutor");
 
 /** Shown instead of a chat when AI can't be used: preview build, or signed out. */
 export function ChatGate({ signedIn }: { signedIn: boolean }) {

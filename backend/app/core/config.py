@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     ai_free_daily_generations: int = 40
     ai_premium_daily_generations: int = 300
 
+    # Media files (figures for questions, groups and solutions).
+    # In dev, set MEDIA_ROOT=../export so FastAPI mounts <media_root>/media at /media.
+    # In prod, Nginx (or a CDN) serves /media directly and MEDIA_BASE_URL can point there.
+    media_root: str = ""
+    media_base_url: str = "/media"
+
     rate_limit_enabled: bool = True
     log_level: str = Field(default="INFO")
 

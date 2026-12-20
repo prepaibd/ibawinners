@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="31.3 31.3 237.3 237.3" width="237" height="237"><rect x="31.3" y="31.3" width="237.3" height="237.3" fill="#FFFFFF"/>
+  <rect width="300" height="300" fill="#FFFFFF"/>
+  <!-- Square: (50,50) size 200x200; 4 circles r=50 at (100,100), (200,100), (100,200), (200,200) -->
+  <rect x="50" y="50" width="200" height="200" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+  <!-- Shaded central astroid region bounded by the 4 circles: corners at (150,100),(200,150),(150,200),(100,150) -->
+  <path d="M 150 100 A 50 50 0 0 0 200 150 A 50 50 0 0 0 150 200 A 50 50 0 0 0 100 150 A 50 50 0 0 0 150 100 Z" fill="#64748B" stroke="none"/>
+  <circle cx="100" cy="100" r="50" fill="none" stroke="#111827" stroke-width="2.2"/>
+  <circle cx="200" cy="100" r="50" fill="none" stroke="#111827" stroke-width="2.2"/>
+  <circle cx="100" cy="200" r="50" fill="none" stroke="#111827" stroke-width="2.2"/>
+  <circle cx="200" cy="200" r="50" fill="none" stroke="#111827" stroke-width="2.2"/>
+</svg>

@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "modules row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "subject_id",
+  "name",
+  "order",
+  "study_only",
+  "program_focus",
+  "era",
+  "ui_collapsed",
+  "question_count"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "subject_id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "order": {
+   "type": "integer"
+  },
+  "study_only": {
+   "type": "boolean"
+  },
+  "program_focus": {
+   "type": "string"
+  },
+  "era": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "ui_collapsed": {
+   "type": "boolean"
+  },
+  "question_count": {
+   "type": "integer"
+  }
+ }
+}

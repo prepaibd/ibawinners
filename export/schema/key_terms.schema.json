@@ -1,0 +1,25 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "key_terms row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "term",
+  "count",
+  "question_ids"
+ ],
+ "properties": {
+  "term": {
+   "type": "string"
+  },
+  "count": {
+   "type": "integer"
+  },
+  "question_ids": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

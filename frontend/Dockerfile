@@ -10,18 +10,20 @@ RUN npm ci
 FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-# NEXT_PUBLIC_* values are inlined at build time.
+# NEXT_PUBLIC_* values are inlined at build time. No localhost defaults: every compose file must
+# pass the public API URL explicitly, so a missing value is noticed instead of shipping localhost.
 ARG NEXT_PUBLIC_API_BASE_URL=""
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_AUTH_API_URL=""
 ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
+ARG MEDIA_PROXY_ORIGIN="http://backend:8000"
+ENV MEDIA_PROXY_ORIGIN=$MEDIA_PROXY_ORIGIN
 COPY --from=deps /app/node_modules ./node_modules
-# `npm run build` runs the `prebuild` content script, so content/ and scripts/ are required.
 COPY package.json package-lock.json next.config.ts tsconfig.json postcss.config.mjs ./
-COPY content ./content
-COPY scripts ./scripts
 COPY messages ./messages
 COPY src ./src
+RUN test -n "$NEXT_PUBLIC_API_BASE_URL$NEXT_PUBLIC_AUTH_API_URL" \
+      || (echo "NEXT_PUBLIC_API_BASE_URL (or NEXT_PUBLIC_AUTH_API_URL) build arg is required" && exit 1)
 RUN npm run build
 
 # ---- runtime ----

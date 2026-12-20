@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="31.7 4.3 442.0 334.0" width="442" height="334"><rect x="31.7" y="4.3" width="442.0" height="334.0" fill="#FFFFFF"/>
+  <rect width="480" height="350" fill="#FFFFFF"/>
+  <!-- Outer frame: x=65..325 (w=260), y=125..305 (h=180); Inner pic: x=85..305 (w=220), y=145..285 (h=140) -->
+  <rect x="65" y="125" width="260" height="180" fill="#CBD5E1" stroke="#111827" stroke-width="2.2"/>
+  <rect x="85" y="145" width="220" height="140" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+
+  <!-- Top outer brace for 26 -->
+  <path d="M 65 86 Q 65 72 80 72 L 180 72 Q 195 72 195 58 Q 195 72 210 72 L 310 72 Q 325 72 325 86" fill="none" stroke="#111827" stroke-width="1.6"/>
+  <text x="195" y="48" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#111827">26</text>
+
+  <!-- Top dimension line: 1 | 24 | 1 -->
+  <line x1="72" y1="108" x2="318" y2="108" stroke="#111827" stroke-width="1.6"/>
+  <polygon points="65,108 75,103 75,113" fill="#111827"/>
+  <polygon points="325,108 315,103 315,113" fill="#111827"/>
+  <line x1="85" y1="98" x2="85" y2="118" stroke="#111827" stroke-width="1.5"/>
+  <line x1="305" y1="98" x2="305" y2="118" stroke="#111827" stroke-width="1.5"/>
+  <text x="75" y="97" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#111827">1</text>
+  <text x="195" y="99" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#111827">24</text>
+  <text x="315" y="97" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#111827">1</text>
+
+  <!-- Inner 24 cm horizontal arrow -->
+  <line x1="92" y1="190" x2="146" y2="190" stroke="#111827" stroke-width="1.6"/>
+  <line x1="244" y1="190" x2="298" y2="190" stroke="#111827" stroke-width="1.6"/>
+  <polygon points="85,190 95,185 95,195" fill="#111827"/>
+  <polygon points="305,190 295,185 295,195" fill="#111827"/>
+  <text x="195" y="196" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#111827">24 cm</text>
+
+  <!-- Inner 16 cm vertical arrow -->
+  <line x1="126" y1="152" x2="126" y2="196" stroke="#111827" stroke-width="1.6"/>
+  <line x1="126" y1="234" x2="126" y2="278" stroke="#111827" stroke-width="1.6"/>
+  <polygon points="126,145 121,155 131,155" fill="#111827"/>
+  <polygon points="126,285 121,275 131,275" fill="#111827"/>
+  <text x="126" y="220" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#111827">16 cm</text>
+
+  <!-- Right vertical dimension line: 1 | 16 | 1 -->
+  <line x1="350" y1="132" x2="350" y2="298" stroke="#111827" stroke-width="1.6"/>
+  <polygon points="350,125 345,135 355,135" fill="#111827"/>
+  <polygon points="350,305 345,295 355,295" fill="#111827"/>
+  <line x1="340" y1="145" x2="360" y2="145" stroke="#111827" stroke-width="1.5"/>
+  <line x1="340" y1="285" x2="360" y2="285" stroke="#111827" stroke-width="1.5"/>
+  <text x="366" y="140" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start" fill="#111827">1</text>
+  <text x="364" y="220" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#111827">16</text>
+  <text x="366" y="300" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start" fill="#111827">1</text>
+
+  <!-- Right outer brace for 18 -->
+  <path d="M 388 125 Q 402 125 402 140 L 402 200 Q 402 215 416 215 Q 402 215 402 230 L 402 290 Q 402 305 388 305" fill="none" stroke="#111827" stroke-width="1.6"/>
+  <text x="424" y="221" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#111827">18</text>
+</svg>

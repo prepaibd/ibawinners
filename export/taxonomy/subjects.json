@@ -1,0 +1,63 @@
+[
+ {
+  "id": "mathematics",
+  "name": "Mathematics",
+  "order": 1,
+  "taxonomy_version": "1.1",
+  "question_formats": [
+   "problem_solving",
+   "data_sufficiency",
+   "data_interpretation"
+  ],
+  "question_count": 1231
+ },
+ {
+  "id": "language",
+  "name": "Language",
+  "order": 2,
+  "taxonomy_version": "2.0",
+  "question_formats": [
+   "error_identification",
+   "sentence_correction",
+   "fill_in_the_blank",
+   "cloze_passage",
+   "reading_comprehension",
+   "synonym_antonym",
+   "word_usage_sets",
+   "word_list",
+   "analogy",
+   "sentence_arrangement",
+   "sentence_rewriting",
+   "passage_editing"
+  ],
+  "question_count": 1112
+ },
+ {
+  "id": "analytical",
+  "name": "Analytical",
+  "order": 3,
+  "taxonomy_version": "1.0",
+  "question_formats": [
+   "puzzle_set",
+   "standalone_logic",
+   "critical_reasoning",
+   "data_sufficiency",
+   "data_interpretation"
+  ],
+  "question_count": 657
+ },
+ {
+  "id": "writing",
+  "name": "Writing",
+  "order": 4,
+  "taxonomy_version": "1.0",
+  "question_formats": [
+   "long_composition",
+   "short_composition",
+   "guided_prompt",
+   "translation",
+   "sentence_editing"
+  ],
+  "question_count": 125
+ }
+]

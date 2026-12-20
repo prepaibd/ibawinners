@@ -1,13 +1,16 @@
-"""Ask AI: prompts, saved conversations, the shared chip-answer cache and daily quotas.
+"""Ask AI: DB-backed question context, saved conversations, shared chip cache, and daily quotas.
 
-Two kinds of thread: `question` (one per student per question, opened from practice or
-results) and `general` (free-form IBA-prep chats from the AI Tutor page).
+Two kinds of thread: `question` (one per student per canonical `questions.id`, loaded
+authoritatively from PostgreSQL with exam entitlement checks) and `general` (free-form
+IBA-prep chats from the AI Tutor page).
 
-Starter chips are single-turn and depend only on (question context, chip, language, and for
-`why_wrong` the chosen option), so their answers are cached and shared: they don't count
-against the student's daily message limit. Typed messages use the saved conversation, are
-never cached, and do count. A turn is saved only together with its reply.
+Starter chips are single-turn and depend only on (question id, question content hash, chip,
+language, and for `why_wrong` the normalized chosen answer), so their answers are cached and
+shared: they don't count against the student's daily message limit. Typed messages use the
+saved conversation, are never cached, and do count. A turn is saved only together with its reply.
 """
+
+from __future__ import annotations
 
 import asyncio
 import hashlib
@@ -15,6 +18,7 @@ import json
 import logging
 import re
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
@@ -23,20 +27,40 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.models import AiCache, AiMessage, AiThread, AiUsage, Plan, User
+from app.core.ids import parse_uuid
+from app.models import (
+    AccessTier,
+    AiCache,
+    AiMessage,
+    AiThread,
+    AiUsage,
+    AnswerType,
+    Exam,
+    Plan,
+    Question,
+    QuestionGroup,
+    QuestionStatus,
+    Section,
+    Solution,
+    Subject,
+    Topic,
+    User,
+)
 from app.schemas.ai import (
+    AiQuestionContextOut,
     AiUsageOut,
     AskRequest,
     MessageOut,
-    QuestionContext,
     ThreadOut,
     ThreadSummary,
 )
-from app.services import gemini
+from app.schemas.content import QuestionOptionOut
+from app.services import content as content_service
+from app.services import gemini, scoring
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 TITLE_TIMEOUT_SEC = 8.0
 HISTORY_MESSAGES = 12
 
@@ -45,9 +69,13 @@ CHIP_PROMPTS = {
         "Explain step by step how to solve this question and why the correct answer is right. "
         "Then say in one short line each why the other options are wrong."
     ),
-    "why_wrong": (
+    "why_wrong_choice": (
         "I chose option {chosen}. Explain why my answer is wrong, what mistake or misconception "
         "most likely led me to it, and why the correct answer is right."
+    ),
+    "why_wrong_text": (
+        'My answer was "{chosen}". Explain why my answer is wrong, what mistake or misconception '
+        "most likely led me to it, and how to arrive at the right answer."
     ),
     "shortcut": (
         "Is there a faster shortcut or exam trick for this kind of question? Show it applied to "
@@ -86,9 +114,8 @@ About the answer key:
 - The official answer key is given below. Use it, unless you are confident it is wrong.
 - If you believe the key is wrong, say so plainly ("The answer key may be wrong here") and
   explain why. Never silently give a different answer.
-- If the question is marked defective or as having more than one valid answer, explain that.
+- If the question is marked as having a question error or is open-ended, explain that clearly.
 """
-
 
 GENERAL_RULES = """You are the IBA Winners tutor, helping a student in Bangladesh prepare for
 the IBA (University of Dhaka) MBA/BBA admission test. The test covers English (grammar,
@@ -112,60 +139,288 @@ How to answer:
 """
 
 
+@dataclass(frozen=True)
+class QuestionBundle:
+    question: Question
+    exam: Exam
+    section: Section
+    group: QuestionGroup
+    solution: Solution | None
+    subject: Subject
+    topic: Topic
+
+    @property
+    def section_name(self) -> str:
+        return self.section.label or f"Section {self.section.section_no}"
+
+    @property
+    def subtitle(self) -> str:
+        return " · ".join(x for x in (self.exam.title, self.section_name) if x)
+
+    @property
+    def thread_title(self) -> str:
+        stem = _clean(self.question.stem)
+        if stem:
+            return _shorten(stem, 120)
+        instr = _clean(self.group.instruction)
+        if instr:
+            return _shorten(instr, 120)
+        num = self.question.number if self.question.number is not None else self.question.order
+        return _shorten(f"{self.exam.title} · Q{num}", 120)
+
+
 def _clean(text: str | None) -> str:
     return (text or "").strip()
 
 
-def context_block(ctx: QuestionContext) -> str:
-    lines = [f"Paper: {ctx.paper_title}", f"Section: {ctx.section_name}"]
-    if ctx.type:
-        lines.append(f"Question type: {ctx.type}")
-    if _clean(ctx.instruction):
-        lines.append(f"Instructions: {_clean(ctx.instruction)}")
-    if _clean(ctx.passage):
-        lines.append(f"Passage:\n{_clean(ctx.passage)}")
-    lines.append(f"Question: {_clean(ctx.stem)}")
-    if ctx.options:
-        lines.append("Options:\n" + "\n".join(f"({o.label}) {o.text}" for o in ctx.options))
-    key = ", ".join(ctx.accepted) if ctx.accepted else "none (not scored)"
-    lines.append(f"Official answer key: {key}")
-    if ctx.status != "ok":
-        status = {"defective": "defective", "multipleValid": "more than one valid answer"}
-        lines.append(f"Status: {status[ctx.status]}. {_clean(ctx.status_reason)}")
-    if _clean(ctx.explanation):
-        lines.append(f"Our written solution:\n{_clean(ctx.explanation)}")
-    if _clean(ctx.trick):
-        lines.append(f"Quick trick: {_clean(ctx.trick)}")
-    if _clean(ctx.trap):
-        lines.append(f"Common trap: {_clean(ctx.trap)}")
+def _format_table(raw: dict | None) -> str:
+    if not raw or not raw.get("rows"):
+        return ""
+    lines = [" | ".join(str(cell) for cell in row) for row in raw["rows"]]
     return "\n".join(lines)
 
 
-def system_prompt(req: AskRequest) -> str:
+def _bundle_to_context_out(bundle: QuestionBundle) -> AiQuestionContextOut:
+    q = bundle.question
+    g = bundle.group
+    sol = bundle.solution
+    return AiQuestionContextOut(
+        id=q.id,
+        slug=q.slug,
+        paper_title=bundle.exam.title,
+        section_name=bundle.section_name,
+        subject_slug=bundle.subject.slug,
+        topic_name=bundle.topic.name,
+        question_type=q.question_type,
+        question_format=q.question_format,
+        answer_type=q.answer_type,
+        status=q.status,
+        instruction=g.instruction,
+        passage=g.passage,
+        word_box=list(g.word_box) if g.word_box is not None else None,
+        table=content_service._serialize_table(q.table_data),
+        group_table=content_service._serialize_table(g.table_data),
+        stem=q.stem,
+        options=[
+            QuestionOptionOut(label=opt["label"], text=opt.get("text")) for opt in (q.options or [])
+        ],
+        correct_options=list(sol.correct_options or []) if sol else [],
+        answer_text=sol.answer_text if sol else None,
+        explanation_en=sol.en if sol else None,
+        explanation_bn_mix=sol.bn_mix if sol else None,
+        shortcut_en=sol.shortcut_en if sol else None,
+        shortcut_bn_mix=sol.shortcut_bn_mix if sol else None,
+        group_solution=content_service.serialize_group_solution(g),
+    )
+
+
+async def _load_question_bundle_by_id(
+    db: AsyncSession, question_id: uuid.UUID
+) -> QuestionBundle | None:
+    stmt = (
+        select(Question, Exam, Section, QuestionGroup, Solution, Subject, Topic)
+        .join(Exam, Question.exam_id == Exam.id)
+        .join(Section, Question.section_id == Section.id)
+        .join(QuestionGroup, Question.group_id == QuestionGroup.id)
+        .outerjoin(Solution, Solution.question_id == Question.id)
+        .join(Subject, Question.subject_id == Subject.id)
+        .join(Topic, Question.topic_id == Topic.id)
+        .where(Question.id == question_id, Exam.is_published.is_(True))
+    )
+    row = (await db.execute(stmt)).one_or_none()
+    if row is None:
+        return None
+    q, exam, section, group, sol, subject, topic = row
+    return QuestionBundle(
+        question=q,
+        exam=exam,
+        section=section,
+        group=group,
+        solution=sol,
+        subject=subject,
+        topic=topic,
+    )
+
+
+async def _resolve_question_bundle(
+    db: AsyncSession, question_ref: str, user: User
+) -> QuestionBundle:
+    q = await content_service._resolve_question(db, question_ref)
+    bundle = await _load_question_bundle_by_id(db, q.id)
+    if bundle is None:
+        raise AppError(404, "question_not_found", f"Question '{question_ref}' was not found.")
+    content_service._check_exam_access(bundle.exam, user)
+    return bundle
+
+
+def _is_choice_question(bundle: QuestionBundle) -> bool:
+    q = bundle.question
+    if q.answer_type in (AnswerType.single_choice, AnswerType.multi_choice):
+        return True
+    if q.answer_type == AnswerType.free_response and bundle.solution is not None:
+        q_to_score = scoring.QuestionToScore(
+            question_id=q.id,
+            status=q.status,
+            answer_type=q.answer_type,
+            marks=q.marks,
+            correct_options=list(bundle.solution.correct_options or []),
+            answer_text=bundle.solution.answer_text,
+        )
+        return scoring.is_ae_free_response(q_to_score)
+    return False
+
+
+def _normalize_chosen(chosen: str | None, bundle: QuestionBundle) -> str | None:
+    raw = _clean(chosen)
+    if not raw:
+        return None
+    if _is_choice_question(bundle):
+        parts = sorted({p.strip().upper() for p in raw.split(",") if p.strip()})
+        return ",".join(parts) if parts else None
+    return raw
+
+
+def _validate_why_wrong(bundle: QuestionBundle, chosen: str | None) -> str:
+    norm = _normalize_chosen(chosen, bundle)
+    if not norm:
+        raise AppError(422, "validation_error", "`why_wrong` needs a chosen answer.")
+    q = bundle.question
+    if q.status == QuestionStatus.question_error or q.answer_type == AnswerType.open_ended:
+        raise AppError(
+            422,
+            "validation_error",
+            "`why_wrong` is not available for open-ended or error-marked questions.",
+        )
+    if bundle.solution is None:
+        raise AppError(404, "solution_not_found", "Solution is not available for this question.")
+
+    q_to_score = scoring.QuestionToScore(
+        question_id=q.id,
+        status=q.status,
+        answer_type=q.answer_type,
+        marks=q.marks,
+        correct_options=list(bundle.solution.correct_options or []),
+        answer_text=bundle.solution.answer_text,
+    )
+    if _is_choice_question(bundle):
+        user_answer = scoring.UserAnswer(selected_options=norm.split(","), answer_text=norm)
+    else:
+        user_answer = scoring.UserAnswer(answer_text=norm)
+    grade = scoring.score_question(q_to_score, user_answer)
+    if grade.is_correct is True:
+        raise AppError(
+            422,
+            "validation_error",
+            "`why_wrong` needs a chosen answer that isn't the correct answer.",
+        )
+    return norm
+
+
+def context_block(bundle: QuestionBundle, lang: str) -> str:
+    q = bundle.question
+    g = bundle.group
+    sol = bundle.solution
+
+    lines = [
+        f"Paper: {bundle.exam.title}",
+        f"Section: {bundle.section_name}",
+        f"Subject: {bundle.subject.name} | Topic: {bundle.topic.name}",
+    ]
+    if q.question_type:
+        lines.append(f"Question type: {q.question_type} ({q.question_format})")
+    if _clean(g.instruction):
+        lines.append(f"Instructions: {_clean(g.instruction)}")
+    if _clean(g.passage):
+        lines.append(f"Passage:\n{_clean(g.passage)}")
+    if g.word_box:
+        lines.append("Word box: " + ", ".join(g.word_box))
+    g_table = _format_table(g.table_data)
+    if g_table:
+        lines.append(f"Shared table:\n{g_table}")
+    if _clean(q.stem):
+        lines.append(f"Question: {_clean(q.stem)}")
+    q_table = _format_table(q.table_data)
+    if q_table:
+        lines.append(f"Table:\n{q_table}")
+    if q.options:
+        opts = "\n".join(f"({opt['label']}) {opt.get('text') or ''}".rstrip() for opt in q.options)
+        lines.append(f"Options:\n{opts}")
+
+    if q.status == QuestionStatus.question_error:
+        lines.append("Status: question_error (defective / flawed original question, not scored).")
+    elif q.answer_type == AnswerType.open_ended:
+        lines.append("Official answer key: open-ended writing prompt (no single fixed answer key)")
+    elif sol is not None:
+        if sol.correct_options:
+            key = ", ".join(sol.correct_options)
+        elif _clean(sol.answer_text):
+            key = _clean(sol.answer_text)
+        else:
+            key = "none (not scored)"
+        lines.append(f"Official answer key: {key}")
+
+    if g.solution:
+        gsol = _clean(g.solution.get("bn_mix") if lang == "bn" else g.solution.get("en")) or _clean(
+            g.solution.get("en")
+        )
+        if gsol:
+            lines.append(f"Shared setup solution:\n{gsol}")
+
+    if sol is not None:
+        expl = _clean(sol.bn_mix if lang == "bn" else sol.en) or _clean(sol.en)
+        if expl:
+            lines.append(f"Our written solution:\n{expl}")
+        shortcut = _clean(sol.shortcut_bn_mix if lang == "bn" else sol.shortcut_en) or _clean(
+            sol.shortcut_en
+        )
+        if shortcut:
+            lines.append(f"Quick shortcut:\n{shortcut}")
+
+    return "\n".join(lines)
+
+
+def system_prompt(
+    req: AskRequest, bundle: QuestionBundle | None = None, chosen: str | None = None
+) -> str:
     lang = (
         "Reply in Bangla (বাংলা). Keep maths, option letters and English words being tested "
         "(vocabulary, grammar) in English where that is clearer."
         if req.lang == "bn"
         else "Reply in English."
     )
-    if req.context is None:
+    if bundle is None:
         return f"{GENERAL_RULES}\n{lang}"
-    chosen = f"\nThe student's chosen option: {req.chosen}" if req.chosen else ""
-    return f"{RULES}\n{lang}\n\n--- QUESTION ---\n{context_block(req.context)}{chosen}"
+    chosen_line = f"\nThe student's chosen answer: {chosen}" if chosen else ""
+    return f"{RULES}\n{lang}\n\n--- QUESTION ---\n{context_block(bundle, req.lang)}{chosen_line}"
 
 
-def chip_text(req: AskRequest) -> str:
-    return CHIP_PROMPTS[req.chip].format(chosen=req.chosen)  # type: ignore[index]
+def chip_text(req: AskRequest, bundle: QuestionBundle, chosen: str | None) -> str:
+    if req.chip == "why_wrong":
+        tmpl = (
+            CHIP_PROMPTS["why_wrong_choice"]
+            if _is_choice_question(bundle)
+            else CHIP_PROMPTS["why_wrong_text"]
+        )
+        return tmpl.format(chosen=chosen)
+    return CHIP_PROMPTS[req.chip]  # type: ignore[index]
 
 
-def cache_key(req: AskRequest) -> str:
+def cache_key(req: AskRequest, bundle: QuestionBundle, chosen: str | None) -> str:
+    chosen_key: str | None = None
+    if req.chip == "why_wrong" and chosen:
+        chosen_key = (
+            chosen
+            if _is_choice_question(bundle)
+            else scoring.normalize_free_response(chosen)
+        )
     payload = {
         "v": PROMPT_VERSION,
         "model": get_settings().gemini_model,
+        "question_id": str(bundle.question.id),
+        "content_hash": bundle.question.content_hash,
         "chip": req.chip,
         "lang": req.lang,
-        "chosen": req.chosen if req.chip == "why_wrong" else None,
-        "context": req.context.model_dump(mode="json"),
+        "chosen": chosen_key,
     }
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest()
@@ -258,10 +513,14 @@ async def _owned_thread(db: AsyncSession, user: User, thread_id: uuid.UUID) -> A
     return thread
 
 
-async def _question_thread(db: AsyncSession, user: User, question_id: str) -> AiThread | None:
+async def _question_thread(
+    db: AsyncSession, user: User, question_id: uuid.UUID
+) -> AiThread | None:
     return (
         await db.execute(
-            select(AiThread).where(AiThread.user_id == user.id, AiThread.question_id == question_id)
+            select(AiThread).where(
+                AiThread.user_id == user.id, AiThread.question_id == question_id
+            )
         )
     ).scalar_one_or_none()
 
@@ -278,11 +537,6 @@ async def _recent_messages(db: AsyncSession, thread: AiThread | None, n: int) ->
         )
     ).scalars()
     return list(reversed(list(rows)))
-
-
-def _subtitle(thread: AiThread) -> str:
-    ctx = thread.context or {}
-    return " · ".join(x for x in (ctx.get("paperTitle"), ctx.get("sectionName")) if x)
 
 
 async def list_threads(
@@ -303,7 +557,7 @@ async def list_threads(
     if kind:
         q = q.where(AiThread.kind == kind)
     rows = (await db.execute(q)).all()
-    # Last message of each listed thread, for the preview line.
+
     ids = [t.id for t, _ in rows]
     last: dict[uuid.UUID, str] = {}
     if ids:
@@ -314,13 +568,35 @@ async def list_threads(
             .order_by(AiMessage.thread_id, AiMessage.created_at.desc())
         )
         last = {tid: text for tid, text in (await db.execute(latest)).all()}
+
+    # Batch-hydrate slug + paper/section subtitle for question threads (zero N+1).
+    q_ids = {t.question_id for t, _ in rows if t.question_id is not None}
+    q_meta: dict[uuid.UUID, tuple[str, str]] = {}
+    if q_ids:
+        meta_rows = (
+            await db.execute(
+                select(Question.id, Question.slug, Exam.title, Section.label, Section.section_no)
+                .join(Exam, Question.exam_id == Exam.id)
+                .join(Section, Question.section_id == Section.id)
+                .where(Question.id.in_(q_ids))
+            )
+        ).all()
+        for qid, qslug, exam_title, sec_label, sec_no in meta_rows:
+            sec_name = sec_label or f"Section {sec_no}"
+            q_meta[qid] = (qslug, " · ".join(x for x in (exam_title, sec_name) if x))
+
     return [
         ThreadSummary(
             id=t.id,
             kind=t.kind,
             question_id=t.question_id,
+            question_slug=q_meta[t.question_id][0]
+            if t.question_id and t.question_id in q_meta
+            else None,
             title=t.title,
-            subtitle=_subtitle(t),
+            subtitle=q_meta[t.question_id][1]
+            if t.question_id and t.question_id in q_meta
+            else "",
             preview=_shorten(last.get(t.id, ""), 140),
             message_count=n,
             updated_at=t.updated_at,
@@ -329,35 +605,58 @@ async def list_threads(
     ]
 
 
-async def _thread_out(db: AsyncSession, thread: AiThread) -> ThreadOut:
+async def _thread_out(db: AsyncSession, user: User, thread: AiThread) -> ThreadOut:
     msgs = (
         await db.execute(
             select(AiMessage).where(AiMessage.thread_id == thread.id).order_by(AiMessage.created_at)
         )
     ).scalars()
     messages = [MessageOut.model_validate(m) for m in msgs]
+
+    question_slug: str | None = None
+    subtitle = ""
+    question_ctx: AiQuestionContextOut | None = None
+    if thread.question_id is not None:
+        bundle = await _load_question_bundle_by_id(db, thread.question_id)
+        if bundle is not None:
+            question_slug = bundle.question.slug
+            subtitle = bundle.subtitle
+            # Avoid leaking premium solutions if the user is no longer on Premium.
+            if bundle.exam.access != AccessTier.premium or user.plan == Plan.premium:
+                question_ctx = _bundle_to_context_out(bundle)
+
     return ThreadOut(
         id=thread.id,
         kind=thread.kind,
         question_id=thread.question_id,
+        question_slug=question_slug,
         title=thread.title,
-        subtitle=_subtitle(thread),
+        subtitle=subtitle,
         preview=_shorten(messages[-1].text, 140) if messages else "",
         message_count=len(messages),
         updated_at=thread.updated_at,
-        context=thread.context,
+        question=question_ctx,
         chosen=thread.chosen,
         messages=messages,
     )
 
 
 async def get_thread(db: AsyncSession, user: User, thread_id: uuid.UUID) -> ThreadOut:
-    return await _thread_out(db, await _owned_thread(db, user, thread_id))
+    return await _thread_out(db, user, await _owned_thread(db, user, thread_id))
 
 
-async def get_question_thread(db: AsyncSession, user: User, question_id: str) -> ThreadOut | None:
-    thread = await _question_thread(db, user, question_id)
-    return await _thread_out(db, thread) if thread else None
+async def get_question_thread(
+    db: AsyncSession, user: User, question_ref: str
+) -> ThreadOut | None:
+    uid = parse_uuid(question_ref)
+    q_stmt = select(Question.id).where(
+        Question.id == uid if uid is not None else Question.slug == question_ref
+    )
+    qid = (await db.execute(q_stmt)).scalar_one_or_none()
+    if qid is None:
+        return None
+    thread = await _question_thread(db, user, qid)
+    return await _thread_out(db, user, thread) if thread else None
 
 
 async def delete_thread(db: AsyncSession, user: User, thread_id: uuid.UUID) -> None:
@@ -404,6 +703,8 @@ async def _save_turn(
     db: AsyncSession,
     user: User,
     req: AskRequest,
+    bundle: QuestionBundle | None,
+    chosen: str | None,
     thread: AiThread | None,
     user_text: str,
     reply: str,
@@ -411,20 +712,20 @@ async def _save_turn(
 ) -> tuple[AiThread, list[AiMessage]]:
     now = datetime.now(UTC)
     if thread is None:
-        if req.context is not None:
-            title = _shorten(req.context.stem, 120)
+        if bundle is not None:
             thread = AiThread(
-                user_id=user.id, kind="question", question_id=req.context.question_id, title=title
+                user_id=user.id,
+                kind="question",
+                question_id=bundle.question.id,
+                title=bundle.thread_title,
             )
         else:
             thread = AiThread(
                 user_id=user.id, kind="general", title=title or _shorten(user_text, 80)
             )
         db.add(thread)
-    if req.context is not None:
-        # Keep the latest snapshot: the student may have changed their answer since.
-        thread.context = req.context.model_dump(mode="json", by_alias=True)
-        thread.chosen = req.chosen
+    if bundle is not None:
+        thread.chosen = chosen
     thread.updated_at = now
     await db.flush()
     msgs = [
@@ -449,8 +750,15 @@ async def ask(
         raise AppError(503, "ai_unavailable", "Ask AI is not available right now.")
     msg_limit, gen_limit = limits_for(user)
 
-    if req.context is not None:
-        thread = await _question_thread(db, user, req.context.question_id)
+    bundle: QuestionBundle | None = None
+    normalized_chosen: str | None = None
+    if req.question_id is not None:
+        bundle = await _resolve_question_bundle(db, req.question_id, user)
+        if req.chip == "why_wrong":
+            normalized_chosen = _validate_why_wrong(bundle, req.chosen)
+        else:
+            normalized_chosen = _normalize_chosen(req.chosen, bundle)
+        thread = await _question_thread(db, user, bundle.question.id)
     elif req.thread_id is not None:
         thread = await _owned_thread(db, user, req.thread_id)
         if thread.kind != "general":
@@ -459,18 +767,22 @@ async def ask(
         thread = None
 
     if req.chip:
+        assert bundle is not None
         user_text = CHIP_LABELS[req.chip]
-        key = cache_key(req)
+        key = cache_key(req, bundle, normalized_chosen)
         hit = (await db.execute(select(AiCache).where(AiCache.key == key))).scalar_one_or_none()
         if hit:
             hit.hits += 1
-            thread, msgs = await _save_turn(db, user, req, thread, user_text, hit.reply)
+            thread, msgs = await _save_turn(
+                db, user, req, bundle, normalized_chosen, thread, user_text, hit.reply
+            )
             return thread, msgs, True
         if not await _consume(db, user, "generations", gen_limit):
             raise AppError(429, "ai_busy", "You've asked a lot today. Please try again tomorrow.")
         try:
             reply = await gemini.generate(
-                system_prompt(req), [{"role": "user", "parts": [{"text": chip_text(req)}]}]
+                system_prompt(req, bundle, normalized_chosen),
+                [{"role": "user", "parts": [{"text": chip_text(req, bundle, normalized_chosen)}]}],
             )
         except gemini.GeminiError as exc:
             await _refund(db, user, "generations")
@@ -480,7 +792,9 @@ async def ask(
             .values(key=key, reply=reply, model=get_settings().gemini_model)
             .on_conflict_do_nothing()
         )
-        thread, msgs = await _save_turn(db, user, req, thread, user_text, reply)
+        thread, msgs = await _save_turn(
+            db, user, req, bundle, normalized_chosen, thread, user_text, reply
+        )
         return thread, msgs, False
 
     message = req.message or ""
@@ -489,7 +803,9 @@ async def ask(
             429, "ai_limit_reached", "You've used today's AI messages. They reset at midnight UTC."
         )
     history = await _recent_messages(db, thread, HISTORY_MESSAGES)
-    reply_call = gemini.generate(system_prompt(req), history_contents(history, message))
+    reply_call = gemini.generate(
+        system_prompt(req, bundle, normalized_chosen), history_contents(history, message)
+    )
     # A new general chat gets an AI title, generated alongside the reply (no extra wait).
     new_general = req.is_general and thread is None
     title_call = generate_title(message, req.lang) if new_general else None
@@ -501,7 +817,9 @@ async def ask(
     except gemini.GeminiError as exc:
         await _refund(db, user, "messages")
         raise _ai_error(exc) from exc
-    thread, msgs = await _save_turn(db, user, req, thread, message, reply, title)
+    thread, msgs = await _save_turn(
+        db, user, req, bundle, normalized_chosen, thread, message, reply, title
+    )
     return thread, msgs, False
 
 

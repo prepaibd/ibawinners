@@ -1,0 +1,38 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "subtopics row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "subject_id",
+  "module_id",
+  "topic_id",
+  "name",
+  "order",
+  "question_count"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "subject_id": {
+   "type": "string"
+  },
+  "module_id": {
+   "type": "string"
+  },
+  "topic_id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "order": {
+   "type": "integer"
+  },
+  "question_count": {
+   "type": "integer"
+  }
+ }
+}

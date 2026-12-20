@@ -1,9 +1,11 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -40,12 +42,22 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
     )
     install_exception_handlers(app)
     install_rate_limiting(app)
     app.include_router(api_router, prefix="/api/v1")
+
+    if settings.media_root:
+        media_dir = Path(settings.media_root) / "media"
+        if media_dir.is_dir():
+            app.mount("/media", StaticFiles(directory=media_dir), name="media")
+        else:
+            log.warning(
+                "MEDIA_ROOT configured (%s) but %s does not exist", settings.media_root, media_dir
+            )
+
     return app
 
 

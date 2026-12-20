@@ -4,7 +4,7 @@
  * so this is UX gating, not enforcement; the backend will enforce once it serves content.
  */
 import { useAppState, useHydrated } from "@/lib/store/app-store";
-import type { Access } from "@/types/content";
+import type { AccessTier as Access } from "@/types/api";
 
 /** Questions of a premium paper a free user can practise before the upgrade card. */
 export const PREVIEW_QUESTIONS = 5;

@@ -1,13 +1,18 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
-import type { Question } from "@/types/content";
-import { ExamPreview } from "./exam-preview";
+import { ExamPreview, type HeroPreviewQuestion } from "./exam-preview";
 
-export async function Hero({ previewQuestion, total }: { previewQuestion: Question; total: number }) {
+export async function Hero({
+  previewQuestion,
+  total,
+}: {
+  previewQuestion: HeroPreviewQuestion;
+  total: number;
+}) {
   const t = await getTranslations("landing.hero");
   const tn = await getTranslations("nav");
   const title = t("title");
@@ -16,7 +21,10 @@ export async function Hero({ previewQuestion, total }: { previewQuestion: Questi
 
   return (
     <section className="relative overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_20%_0%,var(--primary-tint),transparent)]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_20%_0%,var(--primary-tint),transparent)]"
+      />
       <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
         <div>
           <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-muted">
@@ -28,8 +36,19 @@ export async function Hero({ previewQuestion, total }: { previewQuestion: Questi
             {title.includes(hl) && (
               <span className="relative whitespace-nowrap text-primary">
                 {hl}
-                <svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full">
-                  <path d="M2 9c50-6 140-8 196-3" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-accent" />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 200 12"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-1.5 left-0 h-2.5 w-full"
+                >
+                  <path
+                    d="M2 9c50-6 140-8 196-3"
+                    fill="none"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    className="stroke-accent"
+                  />
                 </svg>
               </span>
             )}

@@ -2,67 +2,67 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- Design tokens (swap values here to re-theme) ---------- */
+/* ---------- Design tokens: "Examination Desk" (swap values here to re-theme) ---------- */
 :root {
-  --background: #f8fafc;
+  --background: #f6f7fa;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --foreground: #0f172a;
-  --muted: #475569;
+  --surface-2: #eef1f6;
+  --border: #dce2ec;
+  --foreground: #0e172a;
+  --muted: #4e5d78;
 
-  --primary: #1d4ed8;
-  --primary-hover: #1e3a8a;
-  --primary-tint: #dbeafe;
+  --primary: #1b45b4;
+  --primary-hover: #14348a;
+  --primary-tint: #e8effd;
   --primary-foreground: #ffffff;
 
-  --secondary: #0f766e;
-  --secondary-tint: #ccfbf1;
+  --secondary: #0d766e;
+  --secondary-tint: #dff6f2;
 
-  --accent: #f59e0b;
-  --accent-tint: #fef3c7;
-  --accent-foreground: #0f172a;
+  --accent: #d98a0b;
+  --accent-tint: #fef5e1;
+  --accent-foreground: #0e172a;
 
   --success: #15803d;
-  --success-tint: #dcfce7;
-  --error: #dc2626;
-  --error-tint: #fee2e2;
-  --warning: #b45309; /* text-safe amber (AA on white) */
-  --warning-tint: #fef3c7;
+  --success-tint: #e3f9eb;
+  --error: #c81e1e;
+  --error-tint: #fde8e8;
+  --warning: #9a5b00; /* text-safe burnished gold/amber (AA on white & accent tint) */
+  --warning-tint: #fef5e1;
 
-  --ring: #1d4ed8;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --ring: #1b45b4;
+  --shadow-card: 0 1px 2px rgb(14 23 42 / 0.03);
 }
 
 .dark {
-  --background: #0b1220;
-  --surface: #111a2e;
-  --surface-2: #17223a;
-  --border: #1f2a44;
-  --foreground: #e2e8f0;
-  --muted: #94a3b8;
+  --background: #0a101d;
+  --surface: #11192b;
+  --surface-2: #18233a;
+  --border: #23314d;
+  --foreground: #e6ecf5;
+  --muted: #93a3bd;
 
-  --primary: #60a5fa;
-  --primary-hover: #93c5fd;
-  --primary-tint: #172554;
-  --primary-foreground: #0b1220;
+  --primary: #6b9bff;
+  --primary-hover: #93b7ff;
+  --primary-tint: #15254a;
+  --primary-foreground: #0a101d;
 
   --secondary: #2dd4bf;
   --secondary-tint: #0f2f2c;
 
-  --accent: #fbbf24;
-  --accent-tint: #332508;
-  --accent-foreground: #0b1220;
+  --accent: #f5b73b;
+  --accent-tint: #2d210b;
+  --accent-foreground: #0a101d;
 
   --success: #4ade80;
   --success-tint: #0f2a1a;
   --error: #f87171;
   --error-tint: #2e1316;
-  --warning: #fbbf24;
-  --warning-tint: #332508;
+  --warning: #fcd34d;
+  --warning-tint: #2d210b;
 
-  --ring: #93c5fd;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  --ring: #93b7ff;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -91,6 +91,7 @@
 
   --font-sans: "Inter Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-card: 0.75rem;
   --shadow-card: var(--shadow-card);
@@ -125,6 +126,24 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+@utility telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for contextual sidebars */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
 }
 
 /* KaTeX inherits text colour and sits on the baseline */

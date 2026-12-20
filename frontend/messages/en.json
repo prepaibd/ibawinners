@@ -18,7 +18,7 @@
   },
   "nav": {
     "main": "Main",
-    "pastPapers": "Past papers",
+    "pastPapers": "Past Questions",
     "study": "Study materials",
     "practice": "Practice",
     "pricing": "Pricing",
@@ -54,7 +54,7 @@
       "current": "Current"
     },
     "stats": {
-      "questions": "questions in the Dec 2015 MBA paper",
+      "questions": "real IBA questions with solutions",
       "topics": "topics tracked for weak-spot analysis",
       "languages": "explanations in English & বাংলা",
       "mobile": "built for your phone first"
@@ -182,6 +182,8 @@
     "disclaimer": "An independent preparation platform, not affiliated with the Institute of Business Administration, University of Dhaka."
   },
   "subjects": {
+    "mathematics": "Mathematics",
+    "language": "Language",
     "english": "English",
     "math": "Mathematics",
     "analytical": "Analytical",
@@ -195,7 +197,8 @@
       "label": "App",
       "account": "Account",
       "dashboard": "Home",
-      "papers": "Papers",
+      "papers": "Past Questions",
+      "papersShort": "Past Qs",
       "practice": "Practice",
       "study": "Study",
       "progress": "Progress",
@@ -209,6 +212,7 @@
       "premium": "Premium",
       "free": "Free plan",
       "profile": "Profile & settings",
+      "saved": "Saved items",
       "logout": "Log out",
       "progress": "Progress"
     }
@@ -435,17 +439,17 @@
     "clearDemo": "Clear sample data"
   },
   "papers": {
-    "title": "Past papers",
+    "title": "Past Questions",
     "subtitle": "Real IBA admission tests with timing, negative marking and full solutions.",
     "programs": "Programs",
-    "programHeading": "{program} papers",
+    "programHeading": "{program} past questions",
     "comingSoon": "{program} papers are coming soon",
     "comingSoonDesc": "We're adding them now. Meanwhile, practise topics that appear in every IBA test.",
     "free": "Free",
     "premium": "Premium",
     "questions": "{n} questions",
     "open": "View paper",
-    "back": "All papers",
+    "back": "All Past Questions",
     "meta": {
       "questions": "Questions",
       "questionsValue": "{mcq} MCQ marks · {total} questions",
@@ -886,6 +890,7 @@
       "ai_unavailable": "The AI isn't responding right now. Please try again.",
       "ai_failed": "The AI couldn't answer that. Try rephrasing.",
       "rate_limited": "Too many requests at once. Wait a moment and try again.",
+      "premium_required": "This question belongs to a Premium paper. Upgrade to ask AI about it.",
       "network": "Couldn't reach the server. Check your connection.",
       "not_found": "This chat no longer exists."
     },

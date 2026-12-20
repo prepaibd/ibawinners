@@ -1,0 +1,125 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "groups row",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "exam_id",
+  "section_id",
+  "order",
+  "label",
+  "marks_display",
+  "instruction",
+  "passage",
+  "table",
+  "word_box",
+  "image",
+  "layout",
+  "solution",
+  "question_ids"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "exam_id": {
+   "type": "string"
+  },
+  "section_id": {
+   "type": "string"
+  },
+  "order": {
+   "type": "integer"
+  },
+  "label": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "marks_display": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "instruction": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "passage": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "table": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "rows"
+   ],
+   "properties": {
+    "rows": {
+     "type": "array"
+    },
+    "header": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    }
+   }
+  },
+  "word_box": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "image": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "layout": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "solution": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "bn_mix": {
+     "type": "string"
+    },
+    "en": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "bn_mix",
+    "en"
+   ]
+  },
+  "question_ids": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

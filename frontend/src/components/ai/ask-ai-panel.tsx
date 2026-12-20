@@ -11,7 +11,7 @@ import { useAiChat, type ChatTarget } from "./use-ai-chat";
 
 /**
  * Side panel (desktop) / bottom sheet (mobile) for chatting about one question.
- * The conversation is saved on the server and also listed on the AI Tutor page.
+ * The server loads authoritative question context by `questionId` and persists chat history.
  */
 export function AskAiPanel({
   target,
@@ -21,7 +21,6 @@ export function AskAiPanel({
 }: {
   target: AskAiTarget | null;
   onClose: () => void;
-  /** Send this chip as soon as the panel opens (from inline chip buttons). */
   initialChip?: AiChip | null;
   onReport?: () => void;
 }) {
@@ -30,16 +29,15 @@ export function AskAiPanel({
   const id = useId();
   const [lang, setLang] = useState<"en" | "bn">(locale === "bn" ? "bn" : "en");
   const chatTarget = useMemo<ChatTarget | null>(
-    () => (target ? { kind: "question", context: target.context, chosen: target.chosen } : null),
+    () => (target ? { kind: "question", questionId: target.questionId, chosen: target.chosen } : null),
     [target],
   );
   const chat = useAiChat(chatTarget);
   const panelRef = useRef<HTMLDivElement>(null);
   const sentInitial = useRef<string | null>(null);
   const open = !!target;
-  const qid = target?.context.questionId ?? "";
+  const qid = target?.questionId ?? "";
 
-  // Focus, Escape and scroll lock while open.
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -55,8 +53,6 @@ export function AskAiPanel({
     };
   }, [open, onClose]);
 
-  // Fire the chip clicked outside the panel once the saved thread has loaded, unless its
-  // answer is already the latest thing in the conversation.
   useEffect(() => {
     if (!open) {
       sentInitial.current = null;
@@ -74,7 +70,10 @@ export function AskAiPanel({
   if (!target) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 lg:items-stretch lg:justify-end" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 lg:items-stretch lg:justify-end"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -85,17 +84,31 @@ export function AskAiPanel({
         <header className="flex items-center gap-2 border-b border-border px-4 py-3">
           <Sparkles className="size-5 text-primary" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h2 id={`${id}-t`} className="font-bold leading-tight">{t("title")}</h2>
+            <h2 id={`${id}-t`} className="font-bold leading-tight">
+              {t("title")}
+            </h2>
             <p className="truncate text-xs text-muted">{target.title}</p>
           </div>
           <ReplyLang lang={lang} setLang={setLang} />
           {chat.ready && (
-            <Link href={chat.threadId ? `/tutor?thread=${chat.threadId}` : "/tutor"} aria-label={t("allChats")} title={t("allChats")} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground">
+            <Link
+              href={chat.threadId ? `/tutor?thread=${chat.threadId}` : "/tutor"}
+              aria-label={t("allChats")}
+              title={t("allChats")}
+              className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground"
+            >
               <MessagesSquare className="size-4" aria-hidden="true" />
             </Link>
           )}
           {chat.messages.length > 0 && (
-            <Button variant="ghost" size="icon" aria-label={t("clear")} title={t("clear")} onClick={() => void chat.remove()} disabled={chat.pending}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("clear")}
+              title={t("clear")}
+              onClick={() => void chat.remove()}
+              disabled={chat.pending}
+            >
               <Trash2 />
             </Button>
           )}
@@ -125,10 +138,18 @@ export function AskAiPanel({
                 pending={chat.pending || !chat.loaded}
                 usage={chat.usage}
                 onSend={(m) => chat.send({ message: m }, lang)}
-                chips={chipsFor(target).map((c) => ({ key: c, label: t(`chips.${c}`), onClick: () => void chat.send({ chip: c }, lang) }))}
+                chips={chipsFor(target).map((c) => ({
+                  key: c,
+                  label: t(`chips.${c}`),
+                  onClick: () => void chat.send({ chip: c }, lang),
+                }))}
                 footer={
                   onReport && (
-                    <button type="button" onClick={onReport} className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-foreground">
+                    <button
+                      type="button"
+                      onClick={onReport}
+                      className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-foreground"
+                    >
                       <Flag className="size-3" aria-hidden="true" /> {t("report")}
                     </button>
                   )

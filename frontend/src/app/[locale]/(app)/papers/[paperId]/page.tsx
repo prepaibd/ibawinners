@@ -79,6 +79,8 @@ export default async function PaperPage({
         </div>
       );
     }
+    // Server or network failures go to the error page; only a missing item is a 404.
+    if (!(err instanceof ApiError && (err.status === 404 || err.status === 422))) throw err;
     notFound();
   }
 

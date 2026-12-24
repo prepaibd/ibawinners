@@ -139,7 +139,4 @@ export const actions = {
   setPref(patch: Partial<AppState["prefs"]>) {
     setState((s) => ({ ...s, prefs: { ...s.prefs, ...patch } }));
   },
-  resetAll() {
-    setState(() => INITIAL);
-  },
 };

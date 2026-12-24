@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { PAYMENTS_ENABLED } from "@/components/site/plans";
 import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 import { SectionHeading } from "./section-heading";
 
@@ -60,7 +61,7 @@ export async function PricingPreview() {
                 </>
               ) : (
                 <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-8" })}>
-                  {t(`${key}.cta`)}
+                  {t(PAYMENTS_ENABLED ? "premium.cta" : "premium.see")}
                 </Link>
               )}
             </Card>

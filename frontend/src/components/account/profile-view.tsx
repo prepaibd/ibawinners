@@ -1,14 +1,16 @@
 "use client";
 import { Check, Crown, LogOut, Monitor, Moon, Shield, Sliders, Sun, UserRound } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { AppWorkspaceShell } from "@/components/app/app-workspace-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
+import { googleLoginUrl, serverDeleteAccount } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/http";
 import { formatDate } from "@/lib/format";
 import { useNav } from "@/lib/nav";
 import { actions, useAppState, useHydrated } from "@/lib/store/app-store";
@@ -25,7 +27,10 @@ export function ProfileView() {
   const { theme, setTheme } = useTheme();
   const nav = useNav();
   const [savedMsg, setSavedMsg] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const locale = useLocale();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<"reauth" | "failed" | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -65,6 +70,25 @@ export function ProfileView() {
     });
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 2500);
+  };
+
+  const closeDelete = useCallback(() => {
+    setConfirmDelete(false);
+    setDeleteError(null);
+  }, []);
+
+  const onDelete = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await serverDeleteAccount();
+      actions.setUser(null);
+      nav("/");
+    } catch (err) {
+      setDeleteError(err instanceof ApiError && err.code === "reauth_required" ? "reauth" : "failed");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   let mainContent: React.ReactNode;
@@ -254,33 +278,47 @@ export function ProfileView() {
               variant="ghost"
               size="sm"
               className="text-error"
-              onClick={() => setConfirmReset(true)}
+              onClick={() => setConfirmDelete(true)}
             >
-              {t("reset")}
+              {t("delete")}
             </Button>
           </div>
         </Card>
 
         <Dialog
-          open={confirmReset}
-          onClose={() => setConfirmReset(false)}
-          title={t("resetTitle")}
-          description={t("resetDesc")}
+          open={confirmDelete}
+          onClose={closeDelete}
+          title={t("deleteTitle")}
+          description={t("deleteDesc")}
         >
+          {deleteError && (
+            <p role="alert" className="mt-4 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">
+              {t(`deleteErrors.${deleteError}`)}
+            </p>
+          )}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" onClick={() => setConfirmReset(false)}>
+            <Button variant="outline" onClick={closeDelete}>
               {t("cancel")}
             </Button>
-            <Button
-              className="bg-error text-white hover:bg-error/90 dark:text-background"
-              onClick={() => {
-                actions.resetAll();
-                setConfirmReset(false);
-                nav("/");
-              }}
-            >
-              {t("resetConfirm")}
-            </Button>
+            {deleteError === "reauth" ? (
+              <Button
+                key="sign-in"
+                onClick={() => {
+                  window.location.href = googleLoginUrl(`/${locale}/profile`);
+                }}
+              >
+                {t("signInAgain")}
+              </Button>
+            ) : (
+              <Button
+                key="delete"
+                className="bg-error text-white hover:bg-error/90 dark:text-background"
+                disabled={deleting}
+                onClick={onDelete}
+              >
+                {t("deleteConfirm")}
+              </Button>
+            )}
           </div>
         </Dialog>
       </div>

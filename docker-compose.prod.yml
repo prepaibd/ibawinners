@@ -11,10 +11,17 @@ name: ibawinners
 
 x-public-url: &public_url https://ibawinners.com
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
     image: postgres:16
     restart: always
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-iba}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-iba}
@@ -28,15 +35,10 @@ services:
       retries: 10
     networks: [internal]
 
-  # Catches outgoing mail until real SMTP is configured (UI not exposed publicly).
-  mailpit:
-    image: axllent/mailpit:latest
-    restart: always
-    networks: [internal]
-
   backend:
     build: ./backend
     restart: always
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -49,8 +51,9 @@ services:
       FRONTEND_URL: *public_url
       FRONTEND_ORIGIN: *public_url
       GOOGLE_REDIRECT_URI: https://ibawinners.com/api/v1/auth/google/callback
-      SMTP_HOST: ${PROD_SMTP_HOST:-mailpit}
-      SMTP_PORT: ${PROD_SMTP_PORT:-1025}
+      # The app sends no email yet. Set these when it does.
+      SMTP_HOST: ${PROD_SMTP_HOST:-}
+      SMTP_PORT: ${PROD_SMTP_PORT:-587}
       EMAIL_FROM: IBA Winners <no-reply@ibawinners.com>
       MEDIA_ROOT: ""
       MEDIA_BASE_URL: /media
@@ -60,6 +63,12 @@ services:
     # rate limiting keys on the real client IP instead of nginx's.
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
               "--proxy-headers", "--forwarded-allow-ips", "*"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks: [internal]
 
   frontend:
@@ -72,18 +81,26 @@ services:
         NEXT_PUBLIC_AUTH_API_URL: https://ibawinners.com/api/v1
         MEDIA_PROXY_ORIGIN: http://backend:8000
     restart: always
+    logging: *logging
     environment:
       # Server-side rendering talks to the backend directly on the internal network.
       API_INTERNAL_URL: http://backend:8000/api/v1
       MEDIA_PROXY_ORIGIN: http://backend:8000
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     networks: [internal]
 
   ibawinners-nginx:
     image: nginx:1.27-alpine
     container_name: ibawinners_nginx
     restart: always
+    logging: *logging
     depends_on:
       - frontend
       - backend

@@ -3,7 +3,7 @@
  * Built on the unified HTTP client (`lib/api/http.ts`).
  */
 import type { MockUser } from "@/lib/store/app-store";
-import { API_PUBLIC_URL, ApiError, apiGet, apiPatch, apiPost } from "./http";
+import { API_PUBLIC_URL, ApiError, apiDelete, apiGet, apiPatch, apiPost } from "./http";
 
 export const AUTH_API_URL = API_PUBLIC_URL;
 export const USE_REAL_AUTH = true;
@@ -23,6 +23,9 @@ export async function fetchSession(): Promise<MockUser | null> {
 }
 
 export const serverLogout = () => apiPost<void>("/auth/logout").catch(() => undefined);
+
+/** Permanent. Throws ApiError `reauth_required` unless the user signed in within 10 minutes. */
+export const serverDeleteAccount = () => apiDelete<void>("/me");
 
 export const serverUpdateProfile = (
   patch: Partial<Pick<MockUser, "name" | "program" | "targetDate">>,

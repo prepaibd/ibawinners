@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { PAYMENTS_ENABLED } from "@/components/site/plans";
 import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const t = await getTranslations("pricingPage");
   const tn = await getTranslations("nav");
+  const tc = await getTranslations("common");
   const plans = [
     { key: "free", href: "/signup", highlight: false },
     { key: "monthly", href: "/checkout/monthly", highlight: false },
@@ -68,6 +70,10 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                     </Link>
                   </SignedIn>
                 </>
+              ) : !PAYMENTS_ENABLED ? (
+                <span aria-disabled="true" className={buttonVariants({ variant: "outline", size: "lg", className: "pointer-events-none mt-6 opacity-70" })}>
+                  {tc("comingSoon")}
+                </span>
               ) : (
                 <Link href={href} className={buttonVariants({ variant: highlight ? "primary" : "outline", size: "lg", className: "mt-6" })}>
                   {t(`${key}.cta`)}

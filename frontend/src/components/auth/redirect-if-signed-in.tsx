@@ -5,7 +5,7 @@ import { USE_REAL_AUTH, fetchSession } from "@/lib/api/auth";
 import { actions } from "@/lib/store/app-store";
 
 /**
- * Login/signup/forgot-password make no sense for someone who already has a session, so send
+ * Login/signup make no sense for someone who already has a session, so send
  * them to the dashboard. The server session is checked (not just localStorage) so a stale
  * cached user never bounces a signed-out visitor.
  */

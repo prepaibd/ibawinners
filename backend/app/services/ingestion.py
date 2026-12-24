@@ -141,6 +141,7 @@ class ExamRow(_StrictRow):
 
 _MARKS_RE = re.compile(r"(\d+)\s*marks?\b", re.IGNORECASE)
 _QUESTION_COUNT_LINE_RE = re.compile(r"^\s*\d+\s+questions?\s*\.?\s*$", re.IGNORECASE)
+_MATH_SECTION_INSTR_RE = re.compile(r"\bfigures\s+are\s+not\s+drawn\s+to\s+scale\b", re.IGNORECASE)
 _ROMAN_RE = re.compile(r"\b(part|section)(\s+)([ivx]+)\b", re.IGNORECASE)
 _BRACKET_RE = re.compile(r"\s*\[([^\]]+)\]")
 _SMALL_WORDS = {"and", "or", "of", "the", "a", "an", "in", "on", "to", "for"}
@@ -175,12 +176,32 @@ def tidy_total_marks(total: str | None, sections: list[SectionRow]) -> str | Non
     return total
 
 
-def tidy_general_instructions(lines: list[str] | None) -> list[str] | None:
-    """Remove bare section-count lines such as "30 Questions"."""
+def split_general_instructions(
+    lines: list[str] | None,
+) -> tuple[list[str] | None, str | None]:
+    """Tidy paper-level instructions and separate misplaced Section I Math instructions.
+
+    Returns ``(paper_instructions, math_section_instruction)``:
+    - Bare section-count lines such as ``"30 Questions"`` are dropped.
+    - Older papers (e.g. BBA 2005-2006, BBA 2008-2009, MBA 2000-2001, MBA 2009-2010)
+      store Section I Mathematics instructions (``"Solve each of the following problems...
+      Figures are not drawn to scale."``) at the paper level; those are moved to the
+      first Mathematics section's opening group instead of rendering as paper-wide rules.
+    """
     if lines is None:
-        return None
-    kept = [ln for ln in lines if ln.strip() and not _QUESTION_COUNT_LINE_RE.match(ln)]
-    return kept or None
+        return None, None
+    kept = [ln.strip() for ln in lines if ln.strip() and not _QUESTION_COUNT_LINE_RE.match(ln)]
+    if not kept:
+        return None, None
+    if any(_MATH_SECTION_INSTR_RE.search(ln) for ln in kept):
+        return None, " ".join(kept)
+    return kept, None
+
+
+def tidy_general_instructions(lines: list[str] | None) -> list[str] | None:
+    """Remove bare section-count lines and misplaced Math-section instructions."""
+    paper_lines, _ = split_general_instructions(lines)
+    return paper_lines
 
 
 def _title_case(text: str) -> str:
@@ -777,6 +798,15 @@ async def ingest_export(
     sections_by_exam: dict[str, list[SectionRow]] = {}
     for s in bundle.sections:
         sections_by_exam.setdefault(s.exam_id, []).append(s)
+
+    paper_instructions_by_exam: dict[str, list[str] | None] = {}
+    relocated_math_instr_by_exam: dict[str, str] = {}
+    for e in bundle.exams:
+        paper_lines, math_instr = split_general_instructions(e.normalized_general_instructions())
+        paper_instructions_by_exam[e.id] = paper_lines
+        if math_instr:
+            relocated_math_instr_by_exam[e.id] = math_instr
+
     exam_ids = await _upsert_returning_map(
         db,
         Exam,
@@ -795,9 +825,7 @@ async def ingest_export(
                 "total_marks": tidy_total_marks(
                     e.normalized_total_marks(), sections_by_exam.get(e.id, [])
                 ),
-                "general_instructions": tidy_general_instructions(
-                    e.normalized_general_instructions()
-                ),
+                "general_instructions": paper_instructions_by_exam[e.id],
                 "question_count": e.question_count,
             }
             for e in bundle.exams
@@ -857,6 +885,25 @@ async def ingest_export(
     )
 
     # 4. Question Groups
+    relocated_instr_by_group: dict[str, str] = {}
+    if relocated_math_instr_by_exam:
+        groups_by_section: dict[str, list[GroupRow]] = {}
+        for g in bundle.groups:
+            groups_by_section.setdefault(g.section_id, []).append(g)
+        for exam_slug, math_instr in relocated_math_instr_by_exam.items():
+            math_secs = sorted(
+                (s for s in sections_by_exam.get(exam_slug, []) if s.subject_id == "mathematics"),
+                key=lambda s: s.order,
+            )
+            if not math_secs:
+                continue
+            sec_groups = sorted(
+                groups_by_section.get(math_secs[0].id, []),
+                key=lambda g: g.order,
+            )
+            if sec_groups and not sec_groups[0].instruction:
+                relocated_instr_by_group[sec_groups[0].id] = math_instr
+
     group_ids = await _upsert_returning_map(
         db,
         QuestionGroup,
@@ -869,7 +916,7 @@ async def ingest_export(
                 "order": g.order,
                 "label": g.label,
                 "marks_display": g.marks_display,
-                "instruction": g.instruction,
+                "instruction": g.instruction or relocated_instr_by_group.get(g.id),
                 "passage": g.passage,
                 "table": g.table.model_dump() if g.table else None,
                 "word_box": g.word_box,

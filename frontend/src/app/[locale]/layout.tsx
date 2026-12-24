@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { SITE_URL } from "@/lib/site";
 import { AuthSync } from "@/components/auth/auth-sync";
 
 import "@fontsource-variable/inter";
@@ -21,7 +22,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: { default: t("title"), template: "%s · IBA Winners" }, description: t("description") };
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("title"), template: "%s · IBA Winners" },
+    description: t("description"),
+    openGraph: { type: "website", siteName: "IBA Winners", locale },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export const viewport: Viewport = {

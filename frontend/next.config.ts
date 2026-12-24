@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Self-contained server bundle for the Docker image.
   output: "standalone",
+  poweredByHeader: false,
+  async redirects() {
+    // Pages that shipped in earlier builds. Temporary, so /checkout can come back with payments.
+    return [
+      { source: "/checkout/:path*", destination: "/pricing", permanent: false },
+      { source: "/forgot-password", destination: "/login", permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       {

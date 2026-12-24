@@ -127,7 +127,7 @@
     },
     "pricing": {
       "title": "Start free. Upgrade when you're ready.",
-      "subtitle": "Pay securely with bKash or Nagad.",
+      "subtitle": "Create a free account today. Premium is coming soon.",
       "free": {
         "name": "Free",
         "price": "৳0",
@@ -148,9 +148,10 @@
         "f2": "Unlimited topic quizzes",
         "f3": "Full timed mock tests",
         "f4": "Detailed analytics and weak-topic drills",
-        "cta": "Go Premium"
+        "cta": "Go Premium",
+        "see": "See Premium plans"
       },
-      "payWith": "Pay with bKash or Nagad"
+      "payWith": "Premium is not on sale yet."
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -163,7 +164,7 @@
       "q4": "Does it work on my phone?",
       "a4": "Yes. IBA Winners is designed for phones first, and it also works on tablets and computers.",
       "q5": "How do I pay for Premium?",
-      "a5": "You can pay with bKash or Nagad. You can cancel anytime, and you keep Premium until the end of the period you paid for."
+      "a5": "Premium isn't on sale yet. When it opens, you'll be able to pay with bKash."
     },
     "cta": {
       "title": "Your IBA seat starts with today's practice",
@@ -221,33 +222,17 @@
     "login": {
       "title": "Welcome back",
       "subtitle": "Log in to continue your preparation.",
-      "submit": "Log in",
       "switchText": "New to IBA Winners?",
       "switchLink": "Create an account"
     },
     "signup": {
       "title": "Create your free account",
       "subtitle": "Start with a full past paper and step-by-step solutions.",
-      "submit": "Create account",
       "switchText": "Already have an account?",
       "switchLink": "Log in"
     },
     "google": "Continue with Google",
-    "or": "or",
-    "name": "Full name",
-    "email": "Email",
-    "password": "Password",
-    "showPassword": "Show password",
-    "hidePassword": "Hide password",
-    "program": "I'm preparing for",
-    "forgot": "Forgot password?",
-    "terms": "By creating an account you agree to our Terms and Privacy Policy.",
-    "demoNote": "Preview: accounts are saved in this browser only until the backend is connected.",
-    "errors": {
-      "name": "Enter your name.",
-      "email": "Enter a valid email address.",
-      "password": "Use at least 8 characters."
-    },
+    "terms": "By continuing you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "oauthErrors": {
       "google_denied": "Google sign-in was cancelled.",
       "email_not_verified": "An unverified account already uses this email, so we couldn't link Google to it.",
@@ -262,16 +247,6 @@
       "p1": "Real past papers with exam timing and negative marking",
       "p2": "Step-by-step solutions in English and বাংলা",
       "p3": "See your weak topics and fix them first"
-    },
-    "forgotPage": {
-      "title": "Reset your password",
-      "subtitle": "Enter your email and we'll send you a reset link.",
-      "email": "Email",
-      "error": "Enter a valid email address.",
-      "submit": "Send reset link",
-      "back": "Back to log in",
-      "sentTitle": "Check your email",
-      "sentDesc": "If an account exists for {email}, a reset link is on its way."
     }
   },
   "exam": {
@@ -592,16 +567,21 @@
     "comingSoon": "coming soon",
     "account": "Account",
     "logout": "Log out",
-    "reset": "Reset saved data",
-    "resetTitle": "Reset all saved data?",
-    "resetDesc": "This removes your account, test history and bookmarks from this browser.",
     "cancel": "Cancel",
-    "resetConfirm": "Reset"
+    "delete": "Delete account",
+    "deleteTitle": "Delete your account?",
+    "deleteDesc": "This permanently deletes your account, test history, practice, bookmarks and AI chats. It cannot be undone.",
+    "deleteConfirm": "Delete permanently",
+    "signInAgain": "Sign in again",
+    "deleteErrors": {
+      "reauth": "For your security, sign in again first. Then come back here and delete your account within 10 minutes.",
+      "failed": "We couldn't delete your account. Please try again."
+    }
   },
   "pricingPage": {
     "metaTitle": "Pricing",
     "title": "Simple pricing for every student",
-    "subtitle": "Start free. Upgrade any time with bKash or Nagad.",
+    "subtitle": "Start free. Premium is coming soon.",
     "best": "Best value",
     "free": {
       "name": "Free",
@@ -633,7 +613,7 @@
       "f3": "One payment, no renewals to track",
       "cta": "Choose 6 months"
     },
-    "payNote": "Prices in Bangladeshi Taka. Pay securely with bKash or Nagad.",
+    "payNote": "Prices in Bangladeshi Taka. Premium is not on sale yet.",
     "compare": "Compare plans",
     "feature": "Feature",
     "premium": "Premium",
@@ -649,33 +629,6 @@
     },
     "yes": "Included",
     "no": "Not included"
-  },
-  "checkout": {
-    "title": "Checkout",
-    "method": "Payment method",
-    "secure": "You'll approve the payment in {method}. We never see your PIN.",
-    "pay": "Pay {price} with {method}",
-    "summary": "Order summary",
-    "subtotal": "Subtotal",
-    "total": "Total",
-    "changePlan": "Change plan",
-    "success": {
-      "title": "You're Premium!",
-      "desc": "Your plan is active until {date}.",
-      "cta": "Go to dashboard"
-    },
-    "signIn": {
-      "title": "Sign in to upgrade",
-      "desc": "Create a free account or log in first, then choose your plan.",
-      "login": "Log in",
-      "signup": "Sign up"
-    },
-    "demo": {
-      "title": "Preview payment",
-      "desc": "In the live app you'll be sent to {method} to approve this payment. In this preview, no money is charged.",
-      "cancel": "Cancel",
-      "confirm": "Simulate successful payment"
-    }
   },
   "pages": {
     "about": {
@@ -702,51 +655,83 @@
       "sections": [
         {
           "h": "Email",
-          "p": "support@ibawinners.com (placeholder address, replace before launch)"
+          "p": "support@ibawinners.com"
         },
         {
           "h": "Report a question",
-          "p": "If a question or explanation looks wrong, note the paper and question number and email us. We review every report."
+          "p": "Use the Report button on any question, or email us the paper name and question number."
         }
       ]
     },
     "privacy": {
       "title": "Privacy policy",
-      "intro": "Draft for review. Replace with a reviewed policy before launch.",
+      "intro": "What we collect, why we collect it, and the choices you have. Last updated: 24 December 2026.",
       "sections": [
         {
           "h": "What we collect",
-          "p": "Your name, email, program and the answers you submit, so we can show your progress and results."
+          "p": "When you sign in with Google we receive your name, email address and Google account ID. We never see your Google password. We also store your program and test date if you add them, your answers, results, practice history, bookmarks, question reports and AI chats. For security, each sign-in records your IP address and browser type."
         },
         {
           "h": "How we use it",
-          "p": "To run your account, personalise practice and improve our questions. We do not sell your data."
+          "p": "To run your account, save your progress, show your results, answer your AI questions, fix errors in our content and protect the service from abuse. We do not sell your data."
         },
         {
-          "h": "Payments",
-          "p": "Payments are processed by bKash or Nagad. We never receive your PIN or full account details."
+          "h": "AI tutor",
+          "p": "When you use Ask AI, your message, recent messages in that chat and the question you are asking about are sent to Google Gemini to generate a reply. Please do not include personal or sensitive information in your messages."
+        },
+        {
+          "h": "Who else handles your data",
+          "p": "We use Google for sign-in and AI replies, Cloudflare to deliver and protect the site, and a hosting provider to run our servers. Your data may be processed outside Bangladesh."
+        },
+        {
+          "h": "Cookies and browser storage",
+          "p": "We use cookies to keep you signed in and remember your language, and browser storage to remember your settings and show your account quickly."
+        },
+        {
+          "h": "How long we keep it",
+          "p": "We keep your data while your account exists. When you delete your account, your profile, results, practice history, bookmarks and AI chats are removed from our live database. Question reports are kept without your name or account. Backup copies may remain for a limited time before they are replaced."
         },
         {
           "h": "Your choices",
-          "p": "You can update your details or ask us to delete your account at any time."
+          "p": "You can edit your details or permanently delete your account from your Profile page. For any other request about your data, email support@ibawinners.com."
         }
       ]
     },
     "terms": {
       "title": "Terms of use",
-      "intro": "Draft for review. Replace with reviewed terms before launch.",
+      "intro": "The rules for using IBA Winners. By using the site you agree to them. Last updated: 24 December 2026.",
       "sections": [
         {
           "h": "Your account",
-          "p": "Keep your login details private. One account is for one student."
+          "p": "You sign in with your Google account. One account is for one student, so please do not share it."
         },
         {
-          "h": "Subscriptions",
-          "p": "Premium gives access for the period you paid for. Plans do not renew automatically unless stated."
+          "h": "Independent service",
+          "p": "IBA Winners is an independent preparation service. It is not affiliated with or endorsed by IBA, University of Dhaka. Using it does not guarantee admission."
+        },
+        {
+          "h": "Accuracy",
+          "p": "We work to keep questions, answers and explanations correct, but mistakes can happen. AI replies can also be wrong. Timed tests use default timing and marking, which may differ from the real exam. Always check official IBA notices for exam rules."
+        },
+        {
+          "h": "Fair use",
+          "p": "Do not copy content in bulk, scrape the site, try to get around limits, or disrupt the service. We may suspend accounts that do."
         },
         {
           "h": "Content",
-          "p": "Solutions and study notes are for personal preparation and may not be redistributed."
+          "p": "Our solutions and study notes are for your personal preparation and may not be sold or redistributed."
+        },
+        {
+          "h": "Premium",
+          "p": "Premium is not on sale yet. We will publish the price, payment and refund terms here before it opens."
+        },
+        {
+          "h": "Changes",
+          "p": "We may update the service or these terms. The date above shows the latest version."
+        },
+        {
+          "h": "Contact",
+          "p": "Questions about these terms? Email support@ibawinners.com."
         }
       ]
     }
@@ -975,5 +960,12 @@
       "cancel": "Cancel",
       "confirm": "Delete"
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "desc": "We couldn't load this page. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "code": "Error code: {code}"
   }
 }

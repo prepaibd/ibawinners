@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookOpenCheck, ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { ApiError } from "@/lib/api/http";
 import { Link } from "@/i18n/navigation";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
 import { WorkedExamples } from "@/components/study/worked-examples";
@@ -31,7 +32,9 @@ export default async function KeyTermDetailPage({
   let detail: KeyTermDetail;
   try {
     detail = await getKeyTermDetail(decodeURIComponent(term));
-  } catch {
+  } catch (err) {
+    // Server or network failures go to the error page; only a missing item is a 404.
+    if (!(err instanceof ApiError && (err.status === 404 || err.status === 422))) throw err;
     notFound();
   }
 

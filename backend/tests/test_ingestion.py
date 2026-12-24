@@ -93,6 +93,7 @@ async def test_idempotent_ingest_and_platform_column_preservation(tmp_path: Path
 def test_metadata_tidy_helpers():
     from app.services.ingestion import (
         SectionRow,
+        split_general_instructions,
         tidy_general_instructions,
         tidy_label,
         tidy_marks_display,
@@ -119,6 +120,27 @@ def test_metadata_tidy_helpers():
         "Do not use a calculator."
     ]
     assert tidy_general_instructions(["30 Questions"]) is None
+    math_instr = (
+        "Instructions: Solve each of the following problems and mark the correct answer "
+        "on your Answer Sheet. DO NOT USE CALCULATOR. Figures are not drawn to scale."
+    )
+    assert split_general_instructions(["30 Questions", math_instr]) == (None, math_instr)
+
+    bba_08_l1 = (
+        "Instruction: Solve the following problems and mark the correct answers "
+        "on your Answer Sheet."
+    )
+    bba_08_l2 = "Geometric figures are not drawn to scale."
+    assert split_general_instructions([bba_08_l1, bba_08_l2]) == (
+        None,
+        f"{bba_08_l1} {bba_08_l2}",
+    )
+
+    general_line = (
+        "Mark your answer sheet for answer choice A/B/C/D/E "
+        "as appropriate for each of the questions."
+    )
+    assert split_general_instructions([general_line]) == ([general_line], None)
 
     assert tidy_label("Section II: language and communication") == (
         "Section II: Language and Communication"

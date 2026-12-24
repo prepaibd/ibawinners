@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Sparkles, Timer } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ApiError } from "@/lib/api/http";
 import { Link } from "@/i18n/navigation";
 import { StartAttemptButton } from "@/components/exam/start-attempt-button";
 import { BookmarkButton } from "@/components/shared/bookmark-button";
@@ -52,7 +53,9 @@ export default async function TopicPage({
   let topic: TopicDetailOut;
   try {
     topic = await getTopicDetail(topicId, program);
-  } catch {
+  } catch (err) {
+    // Server or network failures go to the error page; only a missing item is a 404.
+    if (!(err instanceof ApiError && (err.status === 404 || err.status === 422))) throw err;
     notFound();
   }
 

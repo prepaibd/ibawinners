@@ -36,5 +36,6 @@ export function drawerLabelForPath(pathname: string): string {
   if (isActive(pathname, "/saved")) return "Collections";
   if (isActive(pathname, "/profile")) return "Settings";
   if (isActive(pathname, "/results")) return "Navigator";
+  if (isActive(pathname, "/admin")) return "Admin";
   return "Snapshot";
 }

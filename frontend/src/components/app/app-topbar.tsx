@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useBookmarksStore } from "@/lib/store/bookmarks-store";
 import { cn } from "@/lib/utils";
+import { AdminLink } from "./admin-link";
 import { drawerLabelForPath, isActive, primaryNav } from "./nav-items";
 import { QuickJumpDialog } from "./quick-jump-dialog";
 import { useSidebarDrawer } from "./sidebar-drawer-context";
@@ -121,6 +122,7 @@ export function AppTopBar() {
             )}
           </Link>
 
+          <AdminLink />
           <ThemeToggle />
           <UserMenu />
         </div>

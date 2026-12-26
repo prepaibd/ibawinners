@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SignedIn, SignedOut } from "@/components/auth/auth-gate";
+import { AdminLink } from "@/components/app/admin-link";
 import { UserMenu } from "@/components/app/user-menu";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
@@ -20,7 +21,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Logo />
-        <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("main")} className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-foreground">
               {l.label}
@@ -38,6 +39,7 @@ export async function SiteHeader() {
             </Link>
           </SignedOut>
           <SignedIn>
+            <AdminLink className="mr-1" />
             <Link href="/dashboard" className={buttonVariants({ variant: "primary", size: "sm", className: "hidden md:inline-flex" })}>
               {t("dashboard")}
             </Link>

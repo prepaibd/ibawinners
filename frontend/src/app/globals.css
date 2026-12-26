@@ -32,6 +32,21 @@
 
   --ring: #1b45b4;
   --shadow-card: 0 1px 2px rgb(14 23 42 / 0.03);
+
+  /* Dedicated chart palettes (subject vs. difficulty never collide) */
+  --chart-lang: #1b45b4;
+  --chart-math: #0d766e;
+  --chart-analytical: #6d28d9;
+  --chart-writing: #475569;
+  --chart-extra-1: #0369a1;
+  --chart-extra-2: #0f766e;
+
+  --diff-easy: #15803d;
+  --diff-easy-tint: #dcfce7;
+  --diff-medium: #d97706;
+  --diff-medium-tint: #fef3c7;
+  --diff-hard: #dc2626;
+  --diff-hard-tint: #fee2e2;
 }
 
 .dark {
@@ -63,6 +78,21 @@
 
   --ring: #93b7ff;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25);
+
+  /* Dark mode chart palettes (high legibility on dark surfaces) */
+  --chart-lang: #6b9bff;
+  --chart-math: #2dd4bf;
+  --chart-analytical: #a78bfa;
+  --chart-writing: #94a3b8;
+  --chart-extra-1: #38bdf8;
+  --chart-extra-2: #34d399;
+
+  --diff-easy: #4ade80;
+  --diff-easy-tint: #0f2a1a;
+  --diff-medium: #fbbf24;
+  --diff-medium-tint: #2d210b;
+  --diff-hard: #f87171;
+  --diff-hard-tint: #2e1316;
 }
 
 @theme inline {
@@ -144,6 +174,66 @@
 .sidebar-scroll::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 999px;
+}
+
+/* Horizontal tab scroller with scroll-driven edge fades + IntersectionObserver fallback */
+@property --tab-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tab-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.tab-scroll-fade {
+  --tab-fade-size: 2.5rem;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--tab-fade-size);
+  transition: --tab-fade-start 0.2s ease, --tab-fade-end 0.2s ease;
+  mask-image:
+    linear-gradient(black, black),
+    linear-gradient(to right, black, transparent),
+    linear-gradient(to right, transparent, black);
+  mask-position: 0 0, 0 0, 100% 0;
+  mask-size: 100% 100%, var(--tab-fade-start) 100%, var(--tab-fade-end) 100%;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+
+.tab-scroll-fade::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-scroll-fade[data-more-start="true"] {
+  --tab-fade-start: var(--tab-fade-size);
+}
+
+.tab-scroll-fade[data-more-end="true"] {
+  --tab-fade-end: var(--tab-fade-size);
+}
+
+@supports (animation-timeline: scroll()) {
+  .tab-scroll-fade {
+    animation: tab-reveal-fade-start linear both, tab-hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--tab-fade-size), calc(100% - var(--tab-fade-size)) 100%;
+  }
+}
+
+@keyframes tab-reveal-fade-start {
+  to {
+    --tab-fade-start: var(--tab-fade-size);
+  }
+}
+
+@keyframes tab-hide-fade-end {
+  from {
+    --tab-fade-end: var(--tab-fade-size);
+  }
 }
 
 /* KaTeX inherits text colour and sits on the baseline */

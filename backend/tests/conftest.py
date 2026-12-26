@@ -25,6 +25,9 @@ os.environ["FRONTEND_ORIGIN"] = "http://localhost:3000"
 # Ask AI tests mock app.services.gemini.generate; this only makes the feature "configured".
 os.environ["GEMINI_API_KEY"] = "test-gemini-key"
 os.environ["GEMINI_MODEL"] = "test-model"
+os.environ["BKASH_NUMBER"] = "01700000001"
+os.environ["NAGAD_NUMBER"] = "01800000002"
+os.environ["ADMIN_EMAILS"] = "admin@example.com"
 
 from alembic.config import Config  # noqa: E402
 

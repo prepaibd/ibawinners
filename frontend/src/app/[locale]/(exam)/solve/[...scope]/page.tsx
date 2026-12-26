@@ -20,6 +20,7 @@ import {
 import { getTaxonomyTree, getTopicDetail } from "@/lib/api/taxonomy";
 import type {
   ExamDetail,
+  Program,
   Question,
   QuestionGroup,
   QuestionTaxonomyMap,
@@ -143,18 +144,33 @@ function PremiumPaperNotice({ exitHref }: { exitHref: string }) {
   );
 }
 
+function parseProgram(raw?: string): Program | undefined {
+  return raw === "mba" || raw === "bba" ? raw : undefined;
+}
+
+function safeInternalReturnPath(raw?: string): string | null {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+  if (raw.startsWith("/study") || raw.startsWith("/papers") || raw.startsWith("/saved")) {
+    return raw;
+  }
+  return null;
+}
+
 export default async function SolveScopePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; scope: string[] }>;
+  searchParams: Promise<{ program?: string; from?: string }>;
 }) {
   const { locale, scope } = await params;
+  const sp = await searchParams;
   setRequestLocale(locale);
 
   if (!scope || scope.length < 2) notFound();
   const [kind, ...rest] = scope;
   const ref = decodeURIComponent(rest.join("/"));
-  const scopeKey = `${kind}/${ref}`;
+  let scopeKey = `${kind}/${ref}`;
 
   let title = "Practice";
   let subtitle: string | undefined;
@@ -212,25 +228,45 @@ export default async function SolveScopePage({
       exitHref = `/papers/${exam.slug}`;
       paperView = { exam, sections: [sec], initialSectionId: sec.id };
     } else if (kind === "topic") {
+      const segs = rest.map((s) => decodeURIComponent(s));
+      const pathProgram = segs.length === 2 ? parseProgram(segs[1]) : undefined;
+      if (segs.length > 2 || (segs.length === 2 && !pathProgram)) notFound();
+      const topicRef = segs[0];
+      const program = pathProgram ?? parseProgram(sp.program);
+      scopeKey = program ? `topic/${topicRef}/${program}` : `topic/${topicRef}`;
       const [topic, page] = await Promise.all([
-        getTopicDetail(ref),
-        searchAll({ topic: ref, includeSecondary: false }),
+        getTopicDetail(topicRef, program),
+        searchAll({ topic: topicRef, includeSecondary: false, program }),
       ]);
-      title = topic.name;
-      subtitle = `Topic practice · all papers${countNote(page.items.length, page.total)}`;
-      exitHref = `/study/${topic.slug}`;
+      if (page.items.length === 0) notFound();
+      title = program ? `${topic.name} (${program.toUpperCase()})` : topic.name;
+      subtitle = `${program ? `${program.toUpperCase()} papers` : "All papers"} · previous years questions${countNote(page.items.length, page.total)}`;
+      exitHref = program ? `/study/${topic.slug}?program=${program}` : `/study/${topic.slug}`;
       questions = page.items;
       ({ groups, examTitles: sourceByExamId } = await hydrateGroupsForQuestions(questions));
     } else if (kind === "subtopic") {
-      const [page, tree] = await Promise.all([searchAll({ subtopic: ref }), taxonomyTreePromise]);
+      const segs = rest.map((s) => decodeURIComponent(s));
+      const pathProgram = segs.length === 2 ? parseProgram(segs[1]) : undefined;
+      if (segs.length > 2 || (segs.length === 2 && !pathProgram)) notFound();
+      const subtopicRef = segs[0];
+      const program = pathProgram ?? parseProgram(sp.program);
+      scopeKey = program ? `subtopic/${subtopicRef}/${program}` : `subtopic/${subtopicRef}`;
+      const [page, tree] = await Promise.all([
+        searchAll({ subtopic: subtopicRef, program }),
+        taxonomyTreePromise,
+      ]);
       if (page.items.length === 0) notFound();
-      const node = findTaxonomyNode(tree, "subtopic", ref);
-      title = node?.name ?? ref.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      subtitle = `Subtopic practice · all papers${countNote(page.items.length, page.total)}`;
+      const node = findTaxonomyNode(tree, "subtopic", subtopicRef);
+      const baseTitle =
+        node?.name ?? subtopicRef.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      title = program ? `${baseTitle} (${program.toUpperCase()})` : baseTitle;
+      subtitle = `${program ? `${program.toUpperCase()} papers` : "All papers"} · subtopic questions${countNote(page.items.length, page.total)}`;
       const parentTopicSlug = tree
         ? buildQuestionTaxonomyMap(tree, page.items.slice(0, 1)).topics[page.items[0].topicId]?.slug
         : undefined;
-      exitHref = parentTopicSlug ? `/study/${parentTopicSlug}` : "/study";
+      exitHref = parentTopicSlug
+        ? `/study/${parentTopicSlug}${program ? `?program=${program}` : ""}`
+        : "/study";
       questions = page.items;
       ({ groups, examTitles: sourceByExamId } = await hydrateGroupsForQuestions(questions));
     } else if (kind === "key-term") {
@@ -242,9 +278,10 @@ export default async function SolveScopePage({
       ({ groups, examTitles: sourceByExamId } = await hydrateGroupsForQuestions(questions));
     } else if (kind === "question") {
       const detail = await getQuestionDetail(ref);
-      title = `Saved question · ${detail.exam.title}`;
+      const customReturn = safeInternalReturnPath(sp.from);
+      title = customReturn ? detail.exam.title : `Saved question · ${detail.exam.title}`;
       subtitle = detail.sectionLabel ?? undefined;
-      exitHref = "/saved";
+      exitHref = customReturn ?? "/saved";
       questions = [detail];
       groups = [detail.group];
     } else {

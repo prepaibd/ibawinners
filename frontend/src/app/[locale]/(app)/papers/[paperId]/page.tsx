@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Clock, FileText, Lock, Scale } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, FileText, LayoutGrid, Scale } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
-import { PremiumRefreshRetry } from "@/components/auth/premium-refresh-retry";
 import { PaperActions } from "@/components/papers/paper-actions";
+import { PaperHeroEntrance } from "@/components/papers/paper-hero-animate";
 import {
   PaperSectionAnalytics,
   type PaperAnalyticsSummary,
   type SectionAnalyticsItem,
 } from "@/components/papers/paper-section-analytics";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getExamDetail } from "@/lib/api/exams";
+import { getExamAnalytics, listExams } from "@/lib/api/exams";
 import { ApiError } from "@/lib/api/http";
 import { getTaxonomyTree } from "@/lib/api/taxonomy";
 import { formatMinutes, formatQuestionType, fmtScore } from "@/lib/format";
-import type { ExamDetail } from "@/types/api";
+import { shortPaperLabel } from "@/lib/paper-sections";
+import type { ExamAnalytics } from "@/types/api";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { paperId } = await params;
   try {
-    const exam = await getExamDetail(paperId);
+    const exam = await getExamAnalytics(paperId);
     return { title: exam.title };
   } catch {
     return { title: "Past Paper" };
@@ -46,39 +46,12 @@ export default async function PaperPage({
   const ts = await getTranslations("subjects");
 
   const taxonomyTreePromise = getTaxonomyTree().catch(() => null);
+  const allExamsPromise = listExams().catch(() => []);
 
-  let exam: ExamDetail;
+  let exam: ExamAnalytics;
   try {
-    exam = await getExamDetail(paperId);
+    exam = await getExamAnalytics(paperId);
   } catch (err) {
-    if (err instanceof ApiError && err.code === "premium_required") {
-      return (
-        <div className="space-y-6">
-          <Link
-            href="/papers"
-            className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" /> {t("back")}
-          </Link>
-          <PremiumRefreshRetry />
-          <Card className="mx-auto max-w-lg p-8 text-center">
-            <Lock className="mx-auto size-10 text-warning" aria-hidden="true" />
-            <h1 className="mt-4 text-2xl font-bold">This is a Premium paper</h1>
-            <p className="mt-2 text-sm text-muted">
-              Upgrade to Premium to unlock every IBA BBA and MBA past paper, timed mocks, and AI explanations.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link href="/papers" className={buttonVariants({ variant: "outline" })}>
-                Back to papers
-              </Link>
-              <Link href="/pricing" className={buttonVariants()}>
-                See plans
-              </Link>
-            </div>
-          </Card>
-        </div>
-      );
-    }
     // Server or network failures go to the error page; only a missing item is a 404.
     if (!(err instanceof ApiError && (err.status === 404 || err.status === 422))) throw err;
     notFound();
@@ -90,7 +63,14 @@ export default async function PaperPage({
     redirect({ href: `/papers/${exam.slug}`, locale });
   }
 
-  const taxonomyTree = await taxonomyTreePromise;
+  const [taxonomyTree, allExams] = await Promise.all([taxonomyTreePromise, allExamsPromise]);
+  const sameProgramExams = allExams.filter((e) => e.program === exam.program);
+  const currentProgramIdx = sameProgramExams.findIndex((e) => e.slug === exam.slug);
+  const newerPaper = currentProgramIdx > 0 ? sameProgramExams[currentProgramIdx - 1] : null;
+  const olderPaper =
+    currentProgramIdx >= 0 && currentProgramIdx < sameProgramExams.length - 1
+      ? sameProgramExams[currentProgramIdx + 1]
+      : null;
   const topicById = new Map<string, { id: string; name: string; slug: string }>();
   const subtopicById = new Map<string, { id: string; name: string; slug: string }>();
 
@@ -107,17 +87,29 @@ export default async function PaperPage({
     }
   }
 
-  const qById = new Map(exam.questions.map((q) => [q.id, q]));
-  const gById = new Map(exam.groups.map((g) => [g.id, g]));
-  const scoredCount = exam.questions.filter(
+  const statsBySection = new Map<string, ExamAnalytics["questionStats"]>();
+  for (const q of exam.questionStats) {
+    const arr = statsBySection.get(q.sectionId) ?? [];
+    arr.push(q);
+    statsBySection.set(q.sectionId, arr);
+  }
+
+  const scoredCount = exam.questionStats.filter(
     (q) => q.answerType !== "open_ended" && q.status === "ok",
   ).length;
+  const hasWritingSection = exam.sectionsDetail.some((s) => s.subjectSlug === "writing");
+  const isPartialPaper = exam.questionCount < 50;
+  const timeDisplay =
+    exam.timeAllowed ||
+    (hasWritingSection && exam.durationMin === 120
+      ? "2 hr (90 min MCQ + 30 min Writing)"
+      : `${formatMinutes(exam.durationMin)} (timed-test default)`);
 
   const paperTopicIds = new Set<string>();
   const paperSubtopicIds = new Set<string>();
   const paperDiff = { easy: 0, medium: 0, hard: 0 };
 
-  for (const q of exam.questions) {
+  for (const q of exam.questionStats) {
     if (q.topicId) paperTopicIds.add(q.topicId);
     if (q.subtopicId) paperSubtopicIds.add(q.subtopicId);
     if (q.difficulty === "easy") paperDiff.easy++;
@@ -126,10 +118,7 @@ export default async function PaperPage({
   }
 
   const sectionsAnalytics: SectionAnalyticsItem[] = exam.sectionsDetail.map((sec) => {
-    const qids = sec.groupIds.flatMap((gid) => gById.get(gid)?.questionIds ?? []);
-    const secQuestions = qids
-      .map((qid) => qById.get(qid))
-      .filter((q): q is ExamDetail["questions"][number] => Boolean(q));
+    const secQuestions = statsBySection.get(sec.id) ?? [];
 
     const diff = { easy: 0, medium: 0, hard: 0 };
     const typeCounts = new Map<string, number>();
@@ -227,6 +216,16 @@ export default async function PaperPage({
     difficulties: paperDiff,
   };
 
+  const showInstituteSubtitle =
+    Boolean(exam.institute) &&
+    !exam.title.toLowerCase().includes((exam.institute ?? "").toLowerCase());
+
+  const compactTimeMobile =
+    exam.timeAllowed ||
+    (hasWritingSection && exam.durationMin === 120
+      ? "2 hr (90m + 30m)"
+      : formatMinutes(exam.durationMin));
+
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
@@ -239,81 +238,168 @@ export default async function PaperPage({
         <span className="font-semibold text-foreground">{exam.title}</span>
       </nav>
 
-      <Card className="p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="primary">{exam.programName}</Badge>
-          <Badge tone="neutral">{exam.session}</Badge>
-          {exam.access === "free" ? (
-            <Badge tone="success">{t("free")}</Badge>
-          ) : (
-            <Badge tone="accent">{t("premium")}</Badge>
-          )}
-        </div>
-        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{exam.title}</h1>
-        {exam.institute && <p className="mt-1 text-sm text-muted">{exam.institute}</p>}
-
-        <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-          {[
-            {
-              Icon: FileText,
-              k: t("meta.questions"),
-              v: `${scoredCount} scored · ${exam.questionCount} total`,
-            },
-            {
-              Icon: Clock,
-              k: t("meta.time"),
-              // Most exports don't record the official time; say so instead of implying it's official.
-              v: exam.timeAllowed || `${formatMinutes(exam.durationMin)} (timed-test default)`,
-            },
-            {
-              Icon: Scale,
-              k: t("meta.marking"),
-              v: t("meta.markingValue", {
-                c: fmtScore(exam.markingScheme.correct),
-                w: fmtScore(exam.markingScheme.wrong),
-              }),
-            },
-          ].map(({ Icon, k, v }) => (
-            <div key={k} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
-              <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-              <div>
-                <dt className="text-xs text-muted">{k}</dt>
-                <dd className="text-sm font-semibold telemetry">{v}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-
-        {exam.generalInstructions && exam.generalInstructions.length > 0 && (
-          <div className="mt-5 rounded-xl border border-border bg-surface-2/50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              General instructions
-            </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-              {exam.generalInstructions.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
+      <PaperHeroEntrance>
+        <Card className="p-5 sm:p-7">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="primary">{exam.programName}</Badge>
+            <Badge tone="neutral">{exam.session}</Badge>
+            {exam.access === "free" ? (
+              <Badge tone="success">{t("free")}</Badge>
+            ) : (
+              <Badge tone="accent">{t("premium")}</Badge>
+            )}
+            {isPartialPaper && <Badge tone="neutral">Partial recalled paper</Badge>}
           </div>
-        )}
+          <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{exam.title}</h1>
+          {showInstituteSubtitle && <p className="mt-1 text-sm text-muted">{exam.institute}</p>}
 
-        <div className="mt-6">
-          <PaperActions
-            examId={exam.id}
-            examSlug={exam.slug}
-            access={exam.access}
-            durationMin={exam.durationMin}
-            questionCount={exam.questionCount}
-          />
-        </div>
-      </Card>
+          <dl className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
+            {[
+              {
+                Icon: FileText,
+                k: t("meta.questions"),
+                v: `${scoredCount} scored · ${exam.questionCount} total`,
+                vMobile: `${scoredCount}/${exam.questionCount} Qs`,
+              },
+              {
+                Icon: Clock,
+                k: t("meta.time"),
+                v: timeDisplay,
+                vMobile: compactTimeMobile,
+              },
+              {
+                Icon: Scale,
+                k: t("meta.marking"),
+                v: t("meta.markingValue", {
+                  c: fmtScore(exam.markingScheme.correct),
+                  w: fmtScore(exam.markingScheme.wrong),
+                }),
+                vMobile: `+${fmtScore(exam.markingScheme.correct)} / ${
+                  exam.markingScheme.wrong === 0
+                    ? "0"
+                    : `−${fmtScore(Math.abs(exam.markingScheme.wrong))}`
+                }`,
+              },
+            ].map(({ Icon, k, v, vMobile }) => (
+              <div
+                key={k}
+                className="flex flex-col gap-1 rounded-xl bg-surface-2/80 p-2.5 sm:flex-row sm:items-start sm:gap-3 sm:p-3.5"
+              >
+                <Icon
+                  className="hidden size-5 shrink-0 text-primary sm:mt-0.5 sm:block"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <dt className="flex items-center gap-1 text-[11px] font-medium text-muted sm:text-xs">
+                    <Icon className="size-3.5 shrink-0 text-primary sm:hidden" aria-hidden="true" />
+                    <span className="truncate">{k}</span>
+                  </dt>
+                  <dd className="mt-0.5 text-xs font-semibold leading-snug text-foreground tabular sm:hidden">
+                    {vMobile}
+                  </dd>
+                  <dd className="mt-0.5 hidden text-sm font-semibold leading-snug text-foreground tabular sm:block">
+                    {v}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+
+          {exam.generalInstructions && exam.generalInstructions.length > 0 && (
+            <div className="mt-4 rounded-xl border border-border bg-surface-2/50 p-4 sm:mt-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                General instructions
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                {exam.generalInstructions.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-5 sm:mt-6">
+            <PaperActions
+              examId={exam.id}
+              examSlug={exam.slug}
+              examLabel={exam.title}
+              access={exam.access}
+              durationMin={exam.durationMin}
+              questionCount={exam.questionCount}
+            />
+          </div>
+        </Card>
+      </PaperHeroEntrance>
 
       <PaperSectionAnalytics
         examSlug={exam.slug}
         program={exam.program}
+        access={exam.access}
         sections={sectionsAnalytics}
         summary={analyticsSummary}
       />
+
+      {/* Adjacent Paper Navigation Footer */}
+      {(olderPaper || newerPaper) && (
+        <nav
+          aria-label="Adjacent past papers"
+          className="grid gap-3 border-t border-border pt-5 sm:grid-cols-3 sm:items-center"
+        >
+          <div>
+            {olderPaper ? (
+              <Link
+                href={`/papers/${olderPaper.slug}`}
+                className="group flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-surface-2/50"
+              >
+                <ChevronLeft
+                  className="size-4 shrink-0 text-muted transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-muted">Older {exam.programName}</p>
+                  <p className="truncate text-xs font-semibold text-foreground group-hover:text-primary">
+                    {shortPaperLabel(olderPaper.title, olderPaper.program)}
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              <span />
+            )}
+          </div>
+
+          <div className="flex justify-center">
+            <Link
+              href="/papers"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+            >
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
+              <span>All {allExams.length || 44} papers</span>
+            </Link>
+          </div>
+
+          <div>
+            {newerPaper ? (
+              <Link
+                href={`/papers/${newerPaper.slug}`}
+                className="group flex items-center justify-end gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-right transition-colors hover:border-primary/40 hover:bg-surface-2/50"
+              >
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-muted">Newer {exam.programName}</p>
+                  <p className="truncate text-xs font-semibold text-foreground group-hover:text-primary">
+                    {shortPaperLabel(newerPaper.title, newerPaper.program)}
+                  </p>
+                </div>
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

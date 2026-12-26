@@ -12,17 +12,20 @@ Code fixes marked `[x]` were made on 2026-12-24 and tested locally. **They are n
 
 ## Decisions only you can make
 
-- [x] **Payments:** bKash Personal Retail Account (PRA), added before launch. See the payment section below.
-- [ ] **What is Premium?** All 44 papers are currently `free`, so Premium would only raise the AI limit (60 messages a day instead of 5).
-- [ ] **Content rights:** are you comfortable publishing past IBA papers under your brand? Take advice if unsure.
-- [ ] **Test rules:** every paper uses the default 90 minutes and -0.25 per wrong answer. Confirm the official values, or keep the "timed-test default" label.
+- [x] **Payments:** Manual **bKash & Nagad Send Money** — user sees bKash/Nagad numbers, submits a short form (method, transaction ID, total amount, sender mobile number), and admin manually verifies and upgrades the user from `free` to `premium`. See the payment section below.
+- [x] **What is Premium?** Decided and enforced in ingestion + migration `0008`:
+  - **Free (30 papers):** latest 2 distinct years + all papers from 2014 and earlier for both BBA (12 free) and MBA (18 free), all study notes/key terms, topic quizzes from free papers, progress tracking, and **5 typed Ask AI messages/day** (+ free cached chips).
+  - **Premium (all 44 papers):** unlocks the remaining 14 papers (2015–2016 BBA, 2015–2023 MBA), full 3,125-question topic bank, and **60 typed Ask AI messages/day** + AI Tutor.
+  - **Pricing tiers:** `৳799`/3 months (90 days) · `৳1,499`/6 months (180 days) (monthly excluded). Admin panel at `/admin` allows toggling any paper's `free`/`premium` status (preserved across re-ingests).
+- [x] **Content rights:** Confirmed comfortable publishing past IBA papers under IBA Winners with independent/non-affiliation disclaimer and copyright/removal notice (`support@ibawinners.com`) added to Terms.
+- [x] **Test rules:** Confirmed official IBA DU BBA & MBA written exam duration is **2 hours (120 min = 90 min MCQ + 30 min descriptive writing)** with **+1 / −0.25** MCQ negative marking. Full papers with a writing section (42/44) now default to `120 min`; MCQ-only papers (2/44) stay `90 min`; partial recalled papers (`< 50` Qs) are badged clearly.
 
 ## P0: blockers
 
 ### Pages and features
 - [x] Fake checkout removed. `/checkout/*` redirects to pricing, which shows "Coming soon" (switch: `PAYMENTS_ENABLED` in `frontend/src/components/site/plans.ts`).
 - [x] Payment wording now says Premium is not on sale yet.
-- [ ] **Fix the plan descriptions.** Pricing says Free gets 1 paper per program and 3 quizzes a day, but the app gives everyone everything. Needs your decision on what Premium includes.
+- [x] **Fix the plan descriptions.** Pricing, landing page, signup, profile, FAQ, About and Terms in `en.json` now match the enforced 30-free / 14-premium paper split, 5 vs. 60 Ask AI daily limits, `৳299` / `৳799` / `৳1,499` tiers, and 120-min exam structure.
 - [x] Privacy and Terms rewritten to match what the app really does.
 - [ ] **Read both pages and approve them,** ideally with legal advice. They are my drafts, not legal advice.
 - [x] Placeholder text removed from the contact page. It shows `support@ibawinners.com`.
@@ -61,13 +64,11 @@ Code fixes marked `[x]` were made on 2026-12-24 and tested locally. **They are n
 - [ ] A real Android phone on mobile data, plus iPhone Safari.
 - [ ] The rest of `docs/past-questions-browser-checklist.md`; every box there is still unticked.
 
-### bKash PRA payment (before launch)
-- [ ] You: open the PRA and confirm its fees and daily and monthly limits with bKash.
-- [ ] You: decide what Premium includes and the refund rule.
-- [ ] You: apply for a DBID. The rules ask for terms in Bangla on the site.
-- [ ] Build: payment form with transaction ID, pending status, admin approve/reject, and an end date that really ends Premium. **Today nothing turns Premium off when it expires.**
-- [ ] Add the price, payment and refund terms to the Terms page, and payment data to the Privacy page.
-- [ ] Turn on `PAYMENTS_ENABLED`.
+### Manual bKash / Nagad payment (before opening Premium)
+- [ ] You: set `BKASH_NUMBER`, `NAGAD_NUMBER`, and `ADMIN_EMAILS` in production `.env`, and confirm the refund wording in Terms.
+- [x] Build: `/checkout/quarterly` and `/checkout/halfyear` pages showing bKash/Nagad numbers + form (method, transaction ID, total amount, sender mobile number), pending status, unique active TxID check, `/admin` approve/reject screen + paper free/premium toggle, and real expiry enforcement reverting expired Premium accounts to `free`.
+- [x] Added live prices, manual payment verification, and refund terms to Terms, and payment submission data to Privacy.
+- [x] Turned on `PAYMENTS_ENABLED` and removed the temporary `/checkout/:path*` redirect in `frontend/next.config.ts`.
 
 ## P1: launch week
 

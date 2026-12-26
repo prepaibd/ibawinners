@@ -63,9 +63,19 @@ async def test_premium_exam_and_solution_gating(client, monkeypatch, tmp_path: P
         exam.access = AccessTier.premium
         await db.commit()
 
-    # Anonymous user gets 403 on premium exam and 401 on any solution
+    # Anonymous user gets 403 on premium exam and 401 on any solution,
+    # but can still view content-safe analytics metadata (no stems/options/solutions).
     assert (await client.get("/api/v1/exams/mba-2024-dec")).status_code == 403
     assert (await client.get("/api/v1/questions/bba-2020-2021-s1-q1/solution")).status_code == 401
+    r_anon_analytics = await client.get("/api/v1/exams/mba-2024-dec/analytics")
+    assert r_anon_analytics.status_code == 200
+    anon_body = r_anon_analytics.json()
+    assert anon_body["slug"] == "mba-2024-dec"
+    assert len(anon_body["questionStats"]) == 1
+    assert "questions" not in anon_body
+    assert "groups" not in anon_body
+    assert "stem" not in anon_body["questionStats"][0]
+    assert "options" not in anon_body["questionStats"][0]
 
     # Signed-in free user can view free question solution (with group solution + figures),
     # but gets 403 on premium exam and premium question solution

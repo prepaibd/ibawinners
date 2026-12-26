@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bookmark, ChevronDown, Crown, LogOut, UserRound } from "lucide-react";
+import { BarChart3, Bookmark, ChevronDown, Crown, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -35,14 +35,18 @@ export function UserMenu() {
   if (!hydrated) return <div className="size-9" />;
   if (!user)
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <Link
           href="/login"
-          className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "px-2 sm:px-3",
+          })}
         >
           {t("login")}
         </Link>
-        <Link href="/signup" className={buttonVariants({ size: "sm" })}>
+        <Link href="/signup" className={buttonVariants({ size: "sm", className: "px-2.5 sm:px-3" })}>
           {t("signup")}
         </Link>
       </div>
@@ -118,6 +122,16 @@ export function UserMenu() {
           >
             <UserRound className="size-4 text-muted" aria-hidden="true" /> {t("profile")}
           </Link>
+          {user.isAdmin && (
+            <Link
+              role="menuitem"
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 border-t border-border px-4 py-2.5 text-sm font-semibold text-primary hover:bg-surface-2"
+            >
+              <ShieldCheck className="size-4" aria-hidden="true" /> Admin panel
+            </Link>
+          )}
           {user.plan !== "premium" && (
             <Link
               role="menuitem"

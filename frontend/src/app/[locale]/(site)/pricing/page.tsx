@@ -25,11 +25,26 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const tc = await getTranslations("common");
   const plans = [
     { key: "free", href: "/signup", highlight: false },
-    { key: "monthly", href: "/checkout/monthly", highlight: false },
+    { key: "quarterly", href: "/checkout/quarterly", highlight: false },
     { key: "halfyear", href: "/checkout/halfyear", highlight: true },
   ] as const;
   const rows = ["r1", "r2", "r3", "r4", "r5", "r6"] as const;
-  const freeHas: Record<string, boolean | string> = { r1: t("rows.r1free"), r2: true, r3: t("rows.r3free"), r4: false, r5: false, r6: true };
+  const freeHas: Record<(typeof rows)[number], boolean | string> = {
+    r1: t("rows.r1free"),
+    r2: t("rows.r2free"),
+    r3: true,
+    r4: t("rows.r4free"),
+    r5: true,
+    r6: t("rows.r6free"),
+  };
+  const premiumHas: Record<(typeof rows)[number], boolean | string> = {
+    r1: t("rows.r1premium"),
+    r2: t("rows.r2premium"),
+    r3: true,
+    r4: t("rows.r4premium"),
+    r5: true,
+    r6: t("rows.r6premium"),
+  };
 
   return (
     <>
@@ -97,13 +112,16 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
             <tbody className="divide-y divide-border">
               {rows.map((r) => {
                 const f = freeHas[r];
+                const p = premiumHas[r];
                 return (
                   <tr key={r}>
                     <td className="p-3">{t(`rows.${r}`)}</td>
                     <td className="p-3 text-center">
                       {typeof f === "string" ? <span className="text-muted">{f}</span> : f ? <Check className="mx-auto size-4 text-success" aria-label={t("yes")} /> : <Minus className="mx-auto size-4 text-muted" aria-label={t("no")} />}
                     </td>
-                    <td className="p-3 text-center"><Check className="mx-auto size-4 text-success" aria-label={t("yes")} /></td>
+                    <td className="p-3 text-center">
+                      {typeof p === "string" ? <span className="font-medium text-foreground">{p}</span> : p ? <Check className="mx-auto size-4 text-success" aria-label={t("yes")} /> : <Minus className="mx-auto size-4 text-muted" aria-label={t("no")} />}
+                    </td>
                   </tr>
                 );
               })}

@@ -180,6 +180,13 @@ export function SolutionFigures({ figures }: { figures: SolutionFigure[] }) {
   );
 }
 
+function highlightBlankInText(text: string, blankNumber?: number | null): string {
+  if (!blankNumber || blankNumber <= 0) return text;
+  // Highlight patterns like "(1) ____", "(1) ___", or standalone "(1)" in fill-in-the-blank passages
+  const pattern = new RegExp(`(\\(${blankNumber}\\)(?:\\s*_+)?|_+(?:\\s*\\(${blankNumber}\\)))`, "g");
+  return text.replace(pattern, "<mark>$1</mark>");
+}
+
 /**
  * Shared group stimulus: instruction, passage, word box, table, and image.
  * Respects `group.layout` ordering when provided by the IBA dataset.
@@ -188,12 +195,18 @@ export function GroupStimulus({
   group,
   hideInstruction = false,
   fullPassage = false,
+  embedded = false,
+  activeBlankNumber = null,
   className,
 }: {
   group: QuestionGroup;
   hideInstruction?: boolean;
   /** When true (section-wise paper view), passages render at full natural height instead of a 320px scroll box. */
   fullPassage?: boolean;
+  /** When true, omits the outer card border on the passage so it doesn't double-nest inside a parent card. */
+  embedded?: boolean;
+  /** Optional question number whose blank marker (e.g. "(1) ____") is highlighted inside the passage. */
+  activeBlankNumber?: number | null;
   className?: string;
 }) {
   const hasInstruction = !hideInstruction && !!group.instruction?.trim();
@@ -219,22 +232,31 @@ export function GroupStimulus({
           return (
             <div
               key="instruction"
-              className="rounded-xl border border-border bg-surface-2/60 p-3.5 text-sm leading-relaxed text-foreground/90"
+              className={cn(
+                "text-sm leading-relaxed text-foreground/90",
+                embedded
+                  ? "rounded-lg bg-surface-2/60 p-3"
+                  : "rounded-xl border border-border bg-surface-2/60 p-3.5",
+              )}
             >
               <RichMathText as="div" text={group.instruction!} />
             </div>
           );
         }
         if (slot === "passage" && hasPassage) {
+          const passageText = highlightBlankInText(group.passage!, activeBlankNumber);
           return (
             <div
               key="passage"
               className={cn(
-                "rounded-xl border border-border bg-surface p-4 sm:p-5 text-[15px] leading-relaxed",
-                !fullPassage && "max-h-80 overflow-y-auto",
+                "text-[15px] leading-relaxed text-foreground/95",
+                embedded
+                  ? "pt-1"
+                  : "rounded-xl border border-border bg-surface p-4 sm:p-5",
+                !fullPassage && !embedded && "max-h-80 overflow-y-auto",
               )}
             >
-              <RichMathText as="div" text={group.passage!} />
+              <RichMathText as="div" text={passageText} />
             </div>
           );
         }

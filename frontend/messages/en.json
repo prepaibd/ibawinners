@@ -39,7 +39,7 @@
       "subtitle": "Solve previous years' questions in an exam-like interface with a timer and negative marking. See your score instantly and learn from step-by-step solutions in English and Bangla.",
       "ctaPrimary": "Start practising free",
       "ctaSecondary": "Try a past question",
-      "note": "No card needed. Free plan includes a full past paper."
+      "note": "No card needed. Free plan includes 30 full BBA & MBA past papers."
     },
     "preview": {
       "label": "Preview of the exam screen",
@@ -127,44 +127,44 @@
     },
     "pricing": {
       "title": "Start free. Upgrade when you're ready.",
-      "subtitle": "Create a free account today. Premium is coming soon.",
+      "subtitle": "Create a free account today, or unlock every past paper with bKash or Nagad.",
       "free": {
         "name": "Free",
         "price": "৳0",
         "period": "forever",
-        "f1": "One full past paper per program",
-        "f2": "All study notes and formula sheets",
-        "f3": "3 topic quizzes a day",
-        "f4": "Basic progress tracking",
+        "f1": "30 full past papers (latest 2 years & up to 2014)",
+        "f2": "All study notes, formulas & key terms",
+        "f3": "Topic quizzes & progress tracking",
+        "f4": "5 typed Ask AI messages a day (+ free suggestions)",
         "cta": "Create free account"
       },
       "premium": {
         "name": "Premium",
-        "badge": "Most popular",
-        "price": "৳299",
-        "period": "per month",
-        "alt": "or ৳1,499 for 6 months",
-        "f1": "Every past paper, BBA and MBA",
-        "f2": "Unlimited topic quizzes",
-        "f3": "Full timed mock tests",
-        "f4": "Detailed analytics and weak-topic drills",
+        "badge": "Best value",
+        "price": "৳799",
+        "period": "for 3 months",
+        "alt": "or ৳1,499 for 6 months (covers a full season)",
+        "f1": "All 44 past papers, BBA and MBA (3,125+ questions)",
+        "f2": "English & Bangla solutions across every paper",
+        "f3": "Full-bank topic quizzes & mistake drills",
+        "f4": "60 typed Ask AI messages a day & AI Tutor",
         "cta": "Go Premium",
         "see": "See Premium plans"
       },
-      "payWith": "Premium is not on sale yet."
+      "payWith": "Pay easily with bKash or Nagad Send Money. One payment, no auto-renewals."
     },
     "faq": {
       "title": "Frequently asked questions",
       "q1": "Are these real IBA questions?",
       "a1": "Yes. The past papers are questions from previous IBA admission tests, each with a worked solution. Questions with printing errors are clearly marked and are not counted in your score.",
       "q2": "Does the exam screen match the real test?",
-      "a2": "Each paper uses its own time limit and marking scheme, including negative marking for wrong answers, so your practice score reflects the real test.",
+      "a2": "Full IBA BBA and MBA papers default to the official 2-hour exam format (90 min MCQ + 30 min descriptive writing) with +1 for correct answers and −0.25 negative marking for wrong MCQs. Descriptive writing is saved for self-review.",
       "q3": "Can I study in Bangla?",
-      "a3": "Many explanations are already available in Bangla, and you can switch with one tap. A full Bangla interface is on the way.",
+      "a3": "Explanations for all 3,125 questions are available in both English and Bangla—switch with one tap. A full Bangla interface is on the way.",
       "q4": "Does it work on my phone?",
       "a4": "Yes. IBA Winners is designed for phones first, and it also works on tablets and computers.",
       "q5": "How do I pay for Premium?",
-      "a5": "Premium isn't on sale yet. When it opens, you'll be able to pay with bKash."
+      "a5": "Choose a 3-month (৳799) or 6-month (৳1,499) plan, send money to our bKash or Nagad number, and submit your Transaction ID, amount and sender mobile number. We verify and activate Premium manually—usually within a few hours."
     },
     "cta": {
       "title": "Your IBA seat starts with today's practice",
@@ -192,7 +192,7 @@
   },
   "app": {
     "upgradeTitle": "Go Premium",
-    "upgradeDesc": "Every past paper, unlimited quizzes and full mock tests.",
+    "upgradeDesc": "Unlock all 44 past papers, full-bank quizzes, and 60 Ask AI messages a day.",
     "upgradeCta": "See plans",
     "nav": {
       "label": "App",
@@ -227,7 +227,7 @@
     },
     "signup": {
       "title": "Create your free account",
-      "subtitle": "Start with a full past paper and step-by-step solutions.",
+      "subtitle": "Start free with 30 past papers and step-by-step solutions in English and Bangla.",
       "switchText": "Already have an account?",
       "switchLink": "Log in"
     },
@@ -553,8 +553,14 @@
     "plan": "Plan",
     "premium": "Premium",
     "free": "Free",
-    "renews": "Renews on {date}",
-    "upgradeHint": "Unlock every past paper, unlimited quizzes and full analytics.",
+    "renews": "Active until {date}",
+    "extendPlan": "Extend plan",
+    "paymentPendingTitle": "Payment verification in progress",
+    "paymentPending": "We received your {method} transaction ({trx}). Our team is verifying it now.",
+    "paymentRejectedTitle": "Previous payment could not be verified",
+    "paymentRejectedNote": "Transaction {trx} was not approved: {note}",
+    "paymentRejectedGeneric": "Transaction {trx} could not be matched. Please check your details and try again.",
+    "upgradeHint": "Unlock all 44 past papers, full-bank topic quizzes, and 60 daily Ask AI messages.",
     "upgrade": "Upgrade",
     "preferences": "Preferences",
     "theme": "Theme",
@@ -581,54 +587,121 @@
   "pricingPage": {
     "metaTitle": "Pricing",
     "title": "Simple pricing for every student",
-    "subtitle": "Start free. Premium is coming soon.",
+    "subtitle": "Start free with 30 past papers. Upgrade with bKash or Nagad—one payment, no auto-renewals.",
     "best": "Best value",
     "free": {
       "name": "Free",
       "price": "৳0",
       "period": "forever",
-      "note": "",
-      "f1": "One full past paper per program",
-      "f2": "All study notes and formula sheets",
-      "f3": "3 topic quizzes a day",
+      "note": "No payment needed",
+      "f1": "30 full past papers (latest 2 years & up to 2014)",
+      "f2": "All study notes, formulas & key terms",
+      "f3": "5 typed Ask AI messages a day (+ free suggestions)",
       "cta": "Create free account"
     },
-    "monthly": {
-      "name": "Premium monthly",
-      "price": "৳299",
-      "period": "per month",
-      "note": "Cancel anytime",
-      "f1": "Every past paper, BBA and MBA",
-      "f2": "Unlimited topic quizzes and mocks",
-      "f3": "Full analytics and weak-topic drills",
-      "cta": "Choose monthly"
+    "quarterly": {
+      "name": "Premium 3 months",
+      "price": "৳799",
+      "period": "for 3 months",
+      "note": "90 days of full access",
+      "f1": "All 44 past papers, BBA and MBA",
+      "f2": "Full-bank topic quizzes & EN/Bangla solutions",
+      "f3": "60 typed Ask AI messages a day & AI Tutor",
+      "cta": "Choose 3 months"
     },
     "halfyear": {
       "name": "Premium 6 months",
       "price": "৳1,499",
       "period": "for 6 months",
-      "note": "Save 16% vs monthly",
-      "f1": "Everything in monthly",
-      "f2": "Covers a full preparation season",
-      "f3": "One payment, no renewals to track",
+      "note": "180 days · covers a full admission season",
+      "f1": "All 44 past papers, BBA and MBA",
+      "f2": "Full-bank topic quizzes & EN/Bangla solutions",
+      "f3": "60 typed Ask AI messages a day & AI Tutor",
       "cta": "Choose 6 months"
     },
-    "payNote": "Prices in Bangladeshi Taka. Premium is not on sale yet.",
+    "payNote": "Prices in Bangladeshi Taka. Pay via bKash or Nagad Send Money and submit your Transaction ID for manual verification.",
     "compare": "Compare plans",
     "feature": "Feature",
     "premium": "Premium",
     "rows": {
-      "r1": "Past papers",
-      "r1free": "1 per program",
-      "r2": "Study notes & formulas",
-      "r3": "Topic quizzes",
-      "r3free": "3 a day",
-      "r4": "Full timed mock tests",
-      "r5": "Detailed analytics",
-      "r6": "Bangla explanations"
+      "r1": "Past papers (BBA & MBA)",
+      "r1free": "30 papers (latest 2 yrs & ≤2014)",
+      "r1premium": "All 44 papers",
+      "r2": "English & Bangla solutions",
+      "r2free": "On free papers",
+      "r2premium": "All 3,125 questions",
+      "r3": "Study notes, formulas & key terms",
+      "r4": "Topic quizzes & timed tests",
+      "r4free": "From free papers",
+      "r4premium": "Full 3,125-question bank",
+      "r5": "Progress dashboard & weak topics",
+      "r6": "Ask AI typed messages",
+      "r6free": "5 / day (+ free suggestions)",
+      "r6premium": "60 / day + AI Tutor"
     },
     "yes": "Included",
     "no": "Not included"
+  },
+  "checkout": {
+    "metaTitle": "Upgrade to Premium",
+    "backToPricing": "Back to pricing",
+    "title": "Upgrade to Premium",
+    "subtitle": "Send money via bKash or Nagad, then submit your transaction details below for verification.",
+    "activePremiumExtend": "Premium active until {date} · new plan extends it",
+    "choosePlan": "Choose a Premium plan",
+    "bestValue": "Best value",
+    "daysAccess": "{days} days of full access",
+    "oneTime": "one-time",
+    "plans": {
+      "quarterlyName": "Premium 3 months",
+      "halfyearName": "Premium 6 months"
+    },
+    "step1Label": "Step 1",
+    "step1Title": "Send Money",
+    "methodLabel": "Payment method",
+    "copy": "Copy",
+    "copied": "Copied",
+    "numberNotConfigured": "Payment number is not configured yet. Please contact support@ibawinners.com.",
+    "numberFallback": "the number shown above",
+    "amountToSend": "Exact amount to send",
+    "howStep1": "Open your {method} app and choose Send Money.",
+    "howStep2": "Send ৳{amount} to {number}.",
+    "howStep3": "Copy the Transaction ID (TrxID) from your confirmation SMS and fill in the form.",
+    "step2Label": "Step 2",
+    "step2Title": "Submit transaction details",
+    "signInTitle": "Sign in to submit your payment",
+    "signInDesc": "We link Premium access directly to your IBA Winners account.",
+    "signInCta": "Sign in with Google",
+    "fields": {
+      "plan": "Plan",
+      "method": "Payment method",
+      "senderPhone": "Sender mobile number",
+      "senderPhoneHint": "The 11-digit bKash or Nagad number you sent money from (e.g. 017XXXXXXXX).",
+      "transactionId": "Transaction ID (TrxID)",
+      "amount": "Total amount sent (৳)"
+    },
+    "submitCta": "Submit payment for verification",
+    "submitting": "Submitting…",
+    "verifyNote": "We verify payments manually and activate Premium within a few hours. By submitting you agree to our",
+    "termsLink": "Terms of use.",
+    "rejectedBannerTitle": "Your previous submission could not be verified",
+    "rejectedBannerNote": "Transaction {trx}: {note}",
+    "rejectedBannerGeneric": "Transaction {trx} was not approved. Please double-check your details and submit again.",
+    "pending": {
+      "title": "Payment submitted — awaiting verification",
+      "desc": "Our team will verify your transaction and upgrade your account from Free to Premium shortly.",
+      "status": "Status",
+      "badge": "Pending review",
+      "viewProfile": "View status in Profile",
+      "goDashboard": "Continue practising"
+    },
+    "errors": {
+      "amountTooLow": "Please enter at least ৳{amount} for the selected plan.",
+      "pendingExists": "You already have a payment awaiting verification.",
+      "duplicateTrx": "This Transaction ID has already been submitted.",
+      "methodUnavailable": "This payment method is currently unavailable. Please choose another method or contact support.",
+      "generic": "We couldn't submit your payment. Please try again."
+    }
   },
   "pages": {
     "about": {
@@ -637,7 +710,7 @@
       "sections": [
         {
           "h": "What we do",
-          "p": "We turn previous IBA admission tests into an exam-like practice experience: the same sections, timing and negative marking, with a worked solution for every question."
+          "p": "We turn previous IBA admission tests into an exam-like practice experience—using the standard 2-hour format (90 min MCQ + 30 min descriptive writing) and −0.25 MCQ negative marking, with a worked solution in English and Bangla for every question."
         },
         {
           "h": "Why it helps",
@@ -665,11 +738,11 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "intro": "What we collect, why we collect it, and the choices you have. Last updated: 24 December 2026.",
+      "intro": "What we collect, why we collect it, and the choices you have. Last updated: 26 December 2026.",
       "sections": [
         {
           "h": "What we collect",
-          "p": "When you sign in with Google we receive your name, email address and Google account ID. We never see your Google password. We also store your program and test date if you add them, your answers, results, practice history, bookmarks, question reports and AI chats. For security, each sign-in records your IP address and browser type."
+          "p": "When you sign in with Google we receive your name, email address and Google account ID. We never see your Google password. We also store your program and test date if you add them, your answers, results, practice history, bookmarks, question reports and AI chats. If you upgrade to Premium via bKash or Nagad, we store the payment method, amount, sender mobile number and transaction ID you submit for verification. For security, each sign-in records your IP address and browser type."
         },
         {
           "h": "How we use it",
@@ -699,7 +772,7 @@
     },
     "terms": {
       "title": "Terms of use",
-      "intro": "The rules for using IBA Winners. By using the site you agree to them. Last updated: 24 December 2026.",
+      "intro": "The rules for using IBA Winners. By using the site you agree to them. Last updated: 26 December 2026.",
       "sections": [
         {
           "h": "Your account",
@@ -711,7 +784,7 @@
         },
         {
           "h": "Accuracy",
-          "p": "We work to keep questions, answers and explanations correct, but mistakes can happen. AI replies can also be wrong. Timed tests use default timing and marking, which may differ from the real exam. Always check official IBA notices for exam rules."
+          "p": "We work to keep questions, answers and explanations correct, but mistakes can happen. AI replies can also be wrong. Full timed tests default to 2 hours (90 min MCQ + 30 min descriptive writing) with +1 / −0.25 MCQ marking, and MCQ-only papers default to 90 minutes; some recent papers are partial student-recalled sets. Always check official IBA notices for current exam rules."
         },
         {
           "h": "Fair use",
@@ -719,11 +792,11 @@
         },
         {
           "h": "Content",
-          "p": "Our solutions and study notes are for your personal preparation and may not be sold or redistributed."
+          "p": "Past admission questions are compiled for educational exam preparation. Our worked solutions, explanations, topic tags and study notes are original IBA Winners content for your personal preparation and may not be sold or redistributed. If you believe any material infringes your rights, email support@ibawinners.com and we will review and address it promptly."
         },
         {
-          "h": "Premium",
-          "p": "Premium is not on sale yet. We will publish the price, payment and refund terms here before it opens."
+          "h": "Premium & Refunds",
+          "p": "Premium plans are available as one-time payments of ৳799 for 3 months (90 days) or ৳1,499 for 6 months (180 days) via bKash or Nagad Send Money. Access is activated after manual verification of your Transaction ID and expires automatically at the end of the period with no auto-renewal. Once Premium is activated, payments are non-refundable. If you accidentally make a duplicate payment or a verified error occurs, email support@ibawinners.com within 7 days with your Transaction ID and we will review and refund it within 7 business days."
         },
         {
           "h": "Changes",

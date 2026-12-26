@@ -30,7 +30,9 @@ from app.models.taxonomy import Subject, Topic
 from app.models.user import Plan, Program, User
 from app.schemas.common import PaginatedResponse
 from app.schemas.content import (
+    ExamAnalyticsOut,
     ExamDetailOut,
+    ExamQuestionStatOut,
     ExamSummaryOut,
     GroupOut,
     GroupSolutionOut,
@@ -414,6 +416,99 @@ async def get_exam_detail(
         sections_detail=section_details,
         groups=[_serialize_group(g, qids_by_group.get(g.id, [])) for g in ordered_groups],
         questions=[_serialize_question(q) for q in questions],
+    )
+
+
+async def get_exam_analytics(db: AsyncSession, exam_ref: str) -> ExamAnalyticsOut:
+    """Public, content-safe exam metadata and question taxonomy/difficulty stats.
+
+    Never returns question stems, options, passages, tables, images, or solutions,
+    so all users can inspect paper analytics before starting timed tests or practice.
+    """
+    exam = await _resolve_exam(db, exam_ref)
+
+    sec_rows = (
+        await db.execute(
+            select(Section, Subject.slug)
+            .join(Subject, Section.subject_id == Subject.id)
+            .where(Section.exam_id == exam.id)
+            .order_by(Section.order)
+        )
+    ).all()
+
+    stat_rows = (
+        await db.execute(
+            select(
+                Question.section_id,
+                Question.difficulty,
+                Question.question_type,
+                Question.answer_type,
+                Question.status,
+                Question.topic_id,
+                Question.subtopic_id,
+            )
+            .where(Question.exam_id == exam.id)
+            .order_by(Question.order)
+        )
+    ).all()
+
+    section_summaries: list[SectionSummaryOut] = []
+    section_details: list[SectionDetailOut] = []
+    for sec, subj_slug in sec_rows:
+        base = {
+            "id": sec.id,
+            "slug": sec.slug,
+            "part_no": sec.part_no,
+            "part_label": sec.part_label,
+            "section_no": sec.section_no,
+            "label": sec.label,
+            "marks_display": sec.marks_display,
+            "subject_id": sec.subject_id,
+            "subject_slug": subj_slug,
+            "order": sec.order,
+            "question_count": sec.question_count,
+        }
+        section_summaries.append(SectionSummaryOut(**base))
+        section_details.append(
+            SectionDetailOut(
+                **base,
+                part_marks_display=sec.part_marks_display,
+                part_instruction=sec.part_instruction,
+                group_ids=[],
+            )
+        )
+
+    return ExamAnalyticsOut(
+        id=exam.id,
+        slug=exam.slug,
+        code=exam.code,
+        program=exam.program,
+        program_name=exam.program_name,
+        institute=exam.institute,
+        session=exam.session,
+        year=exam.year,
+        title=exam.title,
+        time_allowed=exam.time_allowed,
+        total_marks=exam.total_marks,
+        question_count=exam.question_count,
+        access=exam.access,
+        duration_min=exam.duration_min,
+        marking_scheme=MarkingSchemeOut.model_validate(exam.marking_scheme),
+        sections=section_summaries,
+        general_instructions=exam.general_instructions,
+        sections_detail=section_details,
+        question_stats=[
+            ExamQuestionStatOut(
+                section_id=row.section_id,
+                difficulty=row.difficulty,
+                question_type=row.question_type,
+                answer_type=row.answer_type,
+                status=row.status,
+                topic_id=row.topic_id,
+                subtopic_id=row.subtopic_id,
+            )
+            for row in stat_rows
+        ],
     )
 
 

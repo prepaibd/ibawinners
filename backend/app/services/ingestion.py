@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.ids import export_uuid
 from app.models.content import (
+    AccessTier,
     AnswerType,
     DatasetImport,
     Difficulty,
@@ -56,6 +57,48 @@ BATCH_SIZE = 400
 
 class IngestionError(Exception):
     """Raised when an export bundle fails integrity, schema, or reconciliation checks."""
+
+
+FREE_ARCHIVE_CUTOFF_YEAR = 2014
+FREE_LATEST_YEARS_PER_PROGRAM = 2
+DEFAULT_MCQ_DURATION_MIN = 90
+DEFAULT_FULL_EXAM_DURATION_MIN = 120
+
+
+def default_exam_access(exams: list[ExamRow]) -> dict[str, AccessTier]:
+    """Compute initial access tier per exam (preserved across re-ingests).
+
+    For both BBA and MBA, papers from 2014 and earlier plus the latest 2 distinct
+    years are free; intermediate years are premium.
+    """
+    years_by_program: dict[Program, set[int]] = {}
+    for e in exams:
+        if e.year is not None:
+            years_by_program.setdefault(e.program, set()).add(e.year)
+
+    latest_years: dict[Program, set[int]] = {
+        prog: set(sorted(years)[-FREE_LATEST_YEARS_PER_PROGRAM:])
+        for prog, years in years_by_program.items()
+    }
+
+    result: dict[str, AccessTier] = {}
+    for e in exams:
+        is_free = (
+            e.year is None
+            or e.year <= FREE_ARCHIVE_CUTOFF_YEAR
+            or e.year in latest_years.get(e.program, set())
+        )
+        result[e.id] = AccessTier.free if is_free else AccessTier.premium
+    return result
+
+
+def default_exam_duration_min(sections: list[SectionRow]) -> int:
+    """Official IBA DU written exam is 120 min (90 min MCQ + 30 min Writing).
+
+    Papers with a writing section default to 120 minutes; MCQ-only papers default to 90.
+    """
+    has_writing = any(s.subject_id == "writing" for s in sections)
+    return DEFAULT_FULL_EXAM_DURATION_MIN if has_writing else DEFAULT_MCQ_DURATION_MIN
 
 
 # ---------- Strict input validators matching export/schema/*.schema.json ----------
@@ -794,10 +837,13 @@ async def ingest_export(
         update_cols=("subject_id", "module_id", "topic_id", "name", "order", "question_count"),
     )
 
-    # 2. Exams (preserves platform-owned access, duration_min, marking_scheme, is_published)
+    # 2. Exams (sets initial access & duration_min on insert; preserves platform-owned
+    # access, duration_min, marking_scheme, is_published across re-ingests)
     sections_by_exam: dict[str, list[SectionRow]] = {}
     for s in bundle.sections:
         sections_by_exam.setdefault(s.exam_id, []).append(s)
+
+    access_by_exam = default_exam_access(bundle.exams)
 
     paper_instructions_by_exam: dict[str, list[str] | None] = {}
     relocated_math_instr_by_exam: dict[str, str] = {}
@@ -827,6 +873,8 @@ async def ingest_export(
                 ),
                 "general_instructions": paper_instructions_by_exam[e.id],
                 "question_count": e.question_count,
+                "access": access_by_exam[e.id],
+                "duration_min": default_exam_duration_min(sections_by_exam.get(e.id, [])),
             }
             for e in bundle.exams
         ],

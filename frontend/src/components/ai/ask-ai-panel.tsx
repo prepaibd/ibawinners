@@ -1,5 +1,6 @@
 "use client";
 import { Flag, MessagesSquare, Sparkles, Trash2, X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -67,102 +68,124 @@ export function AskAiPanel({
     void chat.send({ chip: initialChip }, lang);
   }, [open, initialChip, qid, chat, lang]);
 
-  if (!target) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 lg:items-stretch lg:justify-end"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${id}-t`}
-        className="flex h-[88dvh] w-full flex-col rounded-t-2xl border border-border bg-background shadow-xl lg:h-dvh lg:w-[440px] lg:rounded-none lg:border-y-0 lg:border-r-0"
-      >
-        <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <Sparkles className="size-5 text-primary" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <h2 id={`${id}-t`} className="font-bold leading-tight">
-              {t("title")}
-            </h2>
-            <p className="truncate text-xs text-muted">{target.title}</p>
-          </div>
-          <ReplyLang lang={lang} setLang={setLang} />
-          {chat.ready && (
-            <Link
-              href={chat.threadId ? `/tutor?thread=${chat.threadId}` : "/tutor"}
-              aria-label={t("allChats")}
-              title={t("allChats")}
-              className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground"
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {target && (
+          <motion.div
+            key="ask-ai-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-[1px] lg:items-stretch lg:justify-end"
+            onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+          >
+            <motion.div
+              ref={panelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${id}-t`}
+              initial={{ opacity: 0, y: 24, x: 0 }}
+              animate={{ opacity: 1, y: 0, x: 0 }}
+              exit={{ opacity: 0, y: 20, x: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-[88dvh] w-full flex-col rounded-t-2xl border border-border bg-background shadow-xl lg:h-dvh lg:w-[440px] lg:rounded-none lg:border-y-0 lg:border-r-0"
             >
-              <MessagesSquare className="size-4" aria-hidden="true" />
-            </Link>
-          )}
-          {chat.messages.length > 0 && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("clear")}
-              title={t("clear")}
-              onClick={() => void chat.remove()}
-              disabled={chat.pending}
-            >
-              <Trash2 />
-            </Button>
-          )}
-          <Button variant="ghost" size="icon" aria-label={t("close")} onClick={onClose} data-autofocus>
-            <X />
-          </Button>
-        </header>
-
-        {chat.ready ? (
-          <>
-            <ChatMessages
-              className="flex-1 px-4 py-4"
-              messages={chat.messages}
-              pending={chat.pending}
-              loading={chat.loading}
-              error={chat.error ?? (chat.loadError ? { code: chat.loadError, retry: () => undefined } : null)}
-              lang={lang}
-              empty={
-                <div className="rounded-xl bg-surface-2 p-4 text-sm">
-                  <p className="font-semibold">{t("intro.title")}</p>
-                  <p className="mt-1 text-muted">{t("intro.desc")}</p>
+              <header className="flex items-center gap-2 border-b border-border px-4 py-3">
+                <Sparkles className="size-5 text-primary" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <h2 id={`${id}-t`} className="font-bold leading-tight">
+                    {t("title")}
+                  </h2>
+                  <p className="truncate text-xs text-muted">{target.title}</p>
                 </div>
-              }
-            />
-            <footer className="border-t border-border px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-              <ChatComposer
-                pending={chat.pending || !chat.loaded}
-                usage={chat.usage}
-                onSend={(m) => chat.send({ message: m }, lang)}
-                chips={chipsFor(target).map((c) => ({
-                  key: c,
-                  label: t(`chips.${c}`),
-                  onClick: () => void chat.send({ chip: c }, lang),
-                }))}
-                footer={
-                  onReport && (
-                    <button
-                      type="button"
-                      onClick={onReport}
-                      className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-foreground"
-                    >
-                      <Flag className="size-3" aria-hidden="true" /> {t("report")}
-                    </button>
-                  )
-                }
-              />
-            </footer>
-          </>
-        ) : (
-          <div className="flex flex-1 px-4">
-            <ChatGate signedIn={chat.ready} />
-          </div>
+                <ReplyLang lang={lang} setLang={setLang} />
+                {chat.ready && (
+                  <Link
+                    href={chat.threadId ? `/tutor?thread=${chat.threadId}` : "/tutor"}
+                    aria-label={t("allChats")}
+                    title={t("allChats")}
+                    className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground"
+                  >
+                    <MessagesSquare className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
+                {chat.messages.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("clear")}
+                    title={t("clear")}
+                    onClick={() => void chat.remove()}
+                    disabled={chat.pending}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("close")}
+                  onClick={onClose}
+                  data-autofocus
+                >
+                  <X />
+                </Button>
+              </header>
+
+              {chat.ready ? (
+                <>
+                  <ChatMessages
+                    className="flex-1 px-4 py-4"
+                    messages={chat.messages}
+                    pending={chat.pending}
+                    loading={chat.loading}
+                    error={
+                      chat.error ??
+                      (chat.loadError ? { code: chat.loadError, retry: () => undefined } : null)
+                    }
+                    lang={lang}
+                    empty={
+                      <div className="rounded-xl bg-surface-2 p-4 text-sm">
+                        <p className="font-semibold">{t("intro.title")}</p>
+                        <p className="mt-1 text-muted">{t("intro.desc")}</p>
+                      </div>
+                    }
+                  />
+                  <footer className="border-t border-border px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+                    <ChatComposer
+                      pending={chat.pending || !chat.loaded}
+                      usage={chat.usage}
+                      onSend={(m) => chat.send({ message: m }, lang)}
+                      chips={chipsFor(target).map((c) => ({
+                        key: c,
+                        label: t(`chips.${c}`),
+                        onClick: () => void chat.send({ chip: c }, lang),
+                      }))}
+                      footer={
+                        onReport && (
+                          <button
+                            type="button"
+                            onClick={onReport}
+                            className="inline-flex shrink-0 items-center gap-1 font-medium hover:text-foreground"
+                          >
+                            <Flag className="size-3" aria-hidden="true" /> {t("report")}
+                          </button>
+                        )
+                      }
+                    />
+                  </footer>
+                </>
+              ) : (
+                <div className="flex flex-1 px-4">
+                  <ChatGate signedIn={chat.ready} />
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
         )}
-      </div>
-    </div>
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

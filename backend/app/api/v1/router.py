@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.routes import (
+    admin,
     ai,
     attempts,
     auth,
@@ -9,6 +10,7 @@ from app.api.v1.routes import (
     health,
     key_terms,
     me,
+    payments,
     practice,
     progress,
     questions,
@@ -20,6 +22,8 @@ api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(me.router)
+api_router.include_router(payments.router)
+api_router.include_router(admin.router)
 api_router.include_router(ai.router)
 api_router.include_router(reports.router)
 api_router.include_router(taxonomy.router)

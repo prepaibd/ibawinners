@@ -1,4 +1,4 @@
-# IBA Winners: Math Study Module, Plan
+f# IBA Winners: Math Study Module, Plan
 
 *Plan only, no application code. Drafted 2026-12-20. Scope: mathematics for the IBA (University of Dhaka) BBA and MBA admission tests. The schema is subject-agnostic, so English and Analytical can be added later.*
 

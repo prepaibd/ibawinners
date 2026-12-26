@@ -230,6 +230,9 @@ class Bookmark(UUIDPrimaryKeyMixin, Base):
         UniqueConstraint("user_id", "item_type", "item_id"),
         Index("ix_bookmarks_user_type_created", "user_id", "item_type", text("created_at DESC")),
         Index("ix_bookmarks_user_created", "user_id", text("created_at DESC")),
+        # Class-wide saved-question analytics in the admin panel.
+        Index("ix_bookmarks_item_type_item_id", "item_type", "item_id"),
+        Index("ix_bookmarks_item_type_created", "item_type", text("created_at DESC")),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(

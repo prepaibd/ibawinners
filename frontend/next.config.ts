@@ -15,9 +15,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   async redirects() {
-    // Pages that shipped in earlier builds. Temporary, so /checkout can come back with payments.
+    // Pages that shipped in earlier builds.
     return [
-      { source: "/checkout/:path*", destination: "/pricing", permanent: false },
       { source: "/forgot-password", destination: "/login", permanent: false },
     ];
   },

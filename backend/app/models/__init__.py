@@ -15,6 +15,7 @@ from app.models.content import (
     Solution,
     TagRole,
 )
+from app.models.payment import BillingPlan, PaymentMethod, PaymentRequest, PaymentStatus
 from app.models.practice import (
     Attempt,
     AttemptAnswer,
@@ -48,6 +49,7 @@ __all__ = [
     "AttemptAnswer",
     "AttemptKind",
     "AttemptStatus",
+    "BillingPlan",
     "Bookmark",
     "BookmarkItemType",
     "DatasetImport",
@@ -59,6 +61,9 @@ __all__ = [
     "OAuthAccount",
     "OneTimeToken",
     "OneTimeTokenPurpose",
+    "PaymentMethod",
+    "PaymentRequest",
+    "PaymentStatus",
     "Plan",
     "PracticeEntry",
     "PracticeResult",

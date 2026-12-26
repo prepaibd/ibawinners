@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { PapersBrowser } from "@/components/papers/papers-browser";
 import { Card } from "@/components/ui/card";
 import { listExams } from "@/lib/api/exams";
+import { PapersGridSkeleton } from "./loading";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function PapersPage({ params }: { params: Promise<{ locale:
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       {exams ? (
         // useSearchParams (URL-synced filters) needs a Suspense boundary.
-        <Suspense fallback={null}>
+        <Suspense fallback={<PapersGridSkeleton />}>
           <PapersBrowser exams={exams} />
         </Suspense>
       ) : (

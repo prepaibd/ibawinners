@@ -4,12 +4,13 @@ from typing import Literal
 
 from pydantic import Field, computed_field, field_validator
 
+from app.core.config import get_settings
 from app.models import Plan, Program
 from app.schemas.base import CamelModel
 
 
 class UserOut(CamelModel):
-    """Compatible with the frontend `MockUser` shape (plus emailVerified/locale)."""
+    """Compatible with the frontend `MockUser` shape (plus emailVerified/locale/isAdmin)."""
 
     id: uuid.UUID
     name: str
@@ -31,6 +32,11 @@ class UserOut(CamelModel):
     @property
     def email_verified(self) -> bool:
         return self.email_verified_at is not None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_admin(self) -> bool:
+        return get_settings().is_admin_email(self.email)
 
 
 class UpdateMeRequest(CamelModel):

@@ -14,14 +14,16 @@ import { subjectMeta } from "./subject";
 
 export function StudyBrowser({
   initialTree,
+  initialProgram = "all",
   keyTermCount,
 }: {
   initialTree: TaxonomyTreeOut;
+  initialProgram?: Program | "all";
   keyTermCount: number;
 }) {
   const t = useTranslations("study");
   const [tree, setTree] = useState<TaxonomyTreeOut>(initialTree);
-  const [program, setProgram] = useState<Program | "all">("all");
+  const [program, setProgram] = useState<Program | "all">(initialProgram);
   const [loadingProgram, setLoadingProgram] = useState(false);
   const [subject, setSubject] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -35,6 +37,12 @@ export function StudyBrowser({
 
   const switchProgram = async (next: Program | "all") => {
     setProgram(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (next === "all") url.searchParams.delete("program");
+      else url.searchParams.set("program", next);
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
     setLoadingProgram(true);
     try {
       const updated = await getTaxonomyTree(next === "all" ? undefined : next);
@@ -334,7 +342,11 @@ export function StudyBrowser({
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
                                     <Link
-                                      href={`/study/${tp.slug}`}
+                                      href={
+                                        program === "all"
+                                          ? `/study/${tp.slug}`
+                                          : `/study/${tp.slug}?program=${program}`
+                                      }
                                       className="block text-sm font-semibold after:absolute after:inset-0 group-hover:text-primary"
                                     >
                                       {tp.name}

@@ -8,7 +8,8 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { AppWorkspaceShell } from "@/components/app/app-workspace-shell";
 import { getTopicProgress } from "@/lib/api/progress";
@@ -51,7 +52,11 @@ export function StudyShell({
     <AppWorkspaceShell
       sidebarTitle="Study Syllabus"
       collapsedLabel="Syllabus"
-      sidebar={<StudySyllabusSidebar initialTree={initialTree} keyTermCount={keyTermCount} />}
+      sidebar={
+        <Suspense fallback={null}>
+          <StudySyllabusSidebar initialTree={initialTree} keyTermCount={keyTermCount} />
+        </Suspense>
+      }
     >
       {children}
     </AppWorkspaceShell>
@@ -66,17 +71,44 @@ function StudySyllabusSidebar({
   keyTermCount: number;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const urlProgramRaw = searchParams.get("program");
+  const urlProgram: Program | "all" =
+    urlProgramRaw === "mba" || urlProgramRaw === "bba" ? urlProgramRaw : "all";
   const user = useAppState((s) => s.user);
   const { isBookmarked } = useBookmarksStore();
 
   const [tree, setTree] = useState<TaxonomyTreeOut>(initialTree);
-  const [program, setProgram] = useState<Program | "all">("all");
+  const [program, setProgram] = useState<Program | "all">(urlProgram);
   const [loadingProgram, setLoadingProgram] = useState(false);
+  const loadedProgramRef = useRef<Program | "all">(initialTree.program ?? "all");
   const [query, setQuery] = useState("");
   const [savedOnly, setSavedOnly] = useState(false);
   const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
   const [masteryByTopic, setMasteryByTopic] = useState<Record<string, MasteryLevel>>({});
+
+  // Keep sidebar program filter in sync when navigating with ?program=mba|bba
+  useEffect(() => {
+    setProgram(urlProgram);
+    if (loadedProgramRef.current === urlProgram) return;
+    let cancelled = false;
+    setLoadingProgram(true);
+    getTaxonomyTree(urlProgram === "all" ? undefined : urlProgram)
+      .then((updated) => {
+        if (!cancelled) {
+          loadedProgramRef.current = urlProgram;
+          setTree(updated);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setLoadingProgram(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [urlProgram]);
 
   // Load mastery dots when signed in
   useEffect(() => {
@@ -125,6 +157,7 @@ function StudySyllabusSidebar({
     setLoadingProgram(true);
     try {
       const updated = await getTaxonomyTree(next === "all" ? undefined : next);
+      loadedProgramRef.current = next;
       setTree(updated);
     } catch {
       /* keep current tree */
@@ -258,7 +291,7 @@ function StudySyllabusSidebar({
       {/* Hub & Vocabulary Shortcuts */}
       <div className="space-y-1">
         <Link
-          href="/study"
+          href={program === "all" ? "/study" : `/study?program=${program}`}
           aria-current={isHub ? "page" : undefined}
           className={cn(
             "flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors",
@@ -361,7 +394,11 @@ function StudySyllabusSidebar({
                                 return (
                                   <li key={tp.id}>
                                     <Link
-                                      href={`/study/${tp.slug}`}
+                                      href={
+                                        program === "all"
+                                          ? `/study/${tp.slug}`
+                                          : `/study/${tp.slug}?program=${program}`
+                                      }
                                       aria-current={active ? "page" : undefined}
                                       className={cn(
                                         "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",

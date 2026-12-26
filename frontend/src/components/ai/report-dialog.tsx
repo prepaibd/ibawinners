@@ -2,7 +2,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AI_ENABLED, reportQuestion, type ReportReason } from "@/lib/api/ai";
@@ -52,9 +52,22 @@ export function ReportDialog({ questionId, title, defaultReason, onClose }: { qu
       ) : !AI_ENABLED || !user ? (
         <div className="mt-4">
           <p className="text-sm text-muted">{AI_ENABLED ? t("signIn") : t("offline")}</p>
-          <div className="mt-5 flex justify-end gap-2">
+          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
-            {AI_ENABLED && <a href={googleLoginUrl(pathname || "/")} className={buttonVariants()}>{t("signInCta")}</a>}
+            {AI_ENABLED && (
+              <>
+                <Link
+                  href={`/login?next=${encodeURIComponent(pathname || "/")}`}
+                  onClick={onClose}
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  Sign in with email
+                </Link>
+                <a href={googleLoginUrl(pathname || "/")} className={buttonVariants()}>
+                  {t("signInCta")}
+                </a>
+              </>
+            )}
           </div>
         </div>
       ) : (

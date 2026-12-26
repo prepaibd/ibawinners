@@ -5,16 +5,48 @@ import { usePathname } from "@/i18n/navigation";
 import type { ExamSummary, Program } from "@/types/api";
 
 export type ProgramFilter = Program | "all";
+export type AccessFilter = "all" | "free";
+export type LengthFilter = "all" | "full" | "partial";
+export type StatusFilter = "all" | "unstarted" | "in_progress" | "completed";
+export type SortOption = "newest" | "oldest" | "most_questions";
+
+export const PARTIAL_PAPER_THRESHOLD = 50;
+
+export function isPartialPaper(exam: Pick<ExamSummary, "questionCount">): boolean {
+  return exam.questionCount < PARTIAL_PAPER_THRESHOLD;
+}
+
+export function hasWritingSection(exam: Pick<ExamSummary, "sections">): boolean {
+  return exam.sections.some((s) => s.subjectSlug === "writing");
+}
 
 function parseProgram(v: string | null): ProgramFilter {
   return v === "mba" || v === "bba" ? v : "all";
+}
+
+function parseAccess(v: string | null): AccessFilter {
+  return v === "free" ? "free" : "all";
+}
+
+function parseLength(v: string | null): LengthFilter {
+  return v === "full" || v === "partial" ? v : "all";
+}
+
+function parseStatus(v: string | null): StatusFilter {
+  return v === "unstarted" || v === "in_progress" || v === "completed" ? v : "all";
+}
+
+function parseSort(v: string | null): SortOption {
+  return v === "oldest" || v === "most_questions" ? v : "newest";
 }
 
 /** Every word of the query must appear in the paper's text: "dec 2017" matches "MBA December 2017". */
 export function matchesPaperQuery(e: ExamSummary, q: string): boolean {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
-  const haystack = `${e.title} ${e.session} ${e.program} ${e.year ?? ""} ${e.slug}`.toLowerCase();
+  const partialTokens = isPartialPaper(e) ? "partial recalled" : "full full-length";
+  const haystack =
+    `${e.title} ${e.session} ${e.program} ${e.year ?? ""} ${e.slug} ${e.access} ${partialTokens}`.toLowerCase();
   return words.every((w) => haystack.includes(w));
 }
 
@@ -31,25 +63,37 @@ function subscribe(onChange: () => void) {
 
 const getSearch = () => window.location.search;
 
+interface LocalFilterState {
+  program: ProgramFilter;
+  q: string;
+  access: AccessFilter;
+  length: LengthFilter;
+  status: StatusFilter;
+  sort: SortOption;
+}
+
+const DEFAULT_LOCAL: LocalFilterState = {
+  program: "all",
+  q: "",
+  access: "all",
+  length: "all",
+  status: "all",
+  sort: "newest",
+};
+
 /**
- * Program + search filter for the papers archive, shared by the sidebar and the main grid.
+ * Shared filter + sort state for the papers archive (sidebar & main grid).
  *
- * On /papers it lives in the URL (`?program=mba&q=2017`), so it survives reloads and Back and both
- * panes stay in sync. The URL is written with `history.replaceState` (no server refetch per
- * keystroke) and read straight back from `window.location`: `useSearchParams` does not reliably
- * pick up `replaceState` behind the locale rewrite, which made each keystroke overwrite the last
- * (typing "2017" left `?q=7`). `useSearchParams` only seeds the server render. On a paper's own
- * page the sidebar filter stays local, so typing doesn't rewrite that page's URL.
+ * On `/papers`, filters live in the URL (`?program=mba&q=2017&access=free&length=full&sort=oldest`)
+ * via `history.replaceState` so they survive reloads and Back without server refetches per
+ * keystroke. On a paper's own detail page the sidebar filter stays local.
  */
 export function usePapersFilter() {
   const pathname = usePathname();
   const serverSearch = useSearchParams().toString();
   const inUrl = pathname === "/papers";
 
-  const [local, setLocal] = useState<{ program: ProgramFilter; q: string }>({
-    program: "all",
-    q: "",
-  });
+  const [local, setLocal] = useState<LocalFilterState>(DEFAULT_LOCAL);
 
   const search = useSyncExternalStore(subscribe, getSearch, () =>
     serverSearch ? `?${serverSearch}` : "",
@@ -58,22 +102,30 @@ export function usePapersFilter() {
 
   const program = inUrl ? parseProgram(params.get("program")) : local.program;
   const query = inUrl ? (params.get("q") ?? "") : local.q;
+  const access = inUrl ? parseAccess(params.get("access")) : local.access;
+  const length = inUrl ? parseLength(params.get("length")) : local.length;
+  const status = inUrl ? parseStatus(params.get("status")) : local.status;
+  const sort = inUrl ? parseSort(params.get("sort")) : local.sort;
 
   const update = useCallback(
-    (next: { program?: ProgramFilter; q?: string }) => {
+    (next: Partial<LocalFilterState>) => {
       if (!inUrl) {
         setLocal((cur) => ({ ...cur, ...next }));
         return;
       }
       const url = new URL(window.location.href);
-      if (next.program !== undefined) {
-        if (next.program === "all") url.searchParams.delete("program");
-        else url.searchParams.set("program", next.program);
-      }
-      if (next.q !== undefined) {
-        if (next.q) url.searchParams.set("q", next.q);
-        else url.searchParams.delete("q");
-      }
+      const setOrDelete = (key: string, val: string | undefined, def: string) => {
+        if (val === undefined) return;
+        if (!val || val === def) url.searchParams.delete(key);
+        else url.searchParams.set(key, val);
+      };
+      setOrDelete("program", next.program, "all");
+      setOrDelete("q", next.q, "");
+      setOrDelete("access", next.access, "all");
+      setOrDelete("length", next.length, "all");
+      setOrDelete("status", next.status, "all");
+      setOrDelete("sort", next.sort, "newest");
+
       window.history.replaceState(window.history.state, "", url.toString());
       window.dispatchEvent(new Event(EVENT));
     },
@@ -82,6 +134,34 @@ export function usePapersFilter() {
 
   const setProgram = useCallback((p: ProgramFilter) => update({ program: p }), [update]);
   const setQuery = useCallback((q: string) => update({ q }), [update]);
+  const setAccess = useCallback((a: AccessFilter) => update({ access: a }), [update]);
+  const setLength = useCallback((l: LengthFilter) => update({ length: l }), [update]);
+  const setStatus = useCallback((s: StatusFilter) => update({ status: s }), [update]);
+  const setSort = useCallback((s: SortOption) => update({ sort: s }), [update]);
+  const resetFilters = useCallback(() => update(DEFAULT_LOCAL), [update]);
 
-  return { program, query, setProgram, setQuery };
+  const hasActiveFilters =
+    program !== "all" ||
+    query.trim().length > 0 ||
+    access !== "all" ||
+    length !== "all" ||
+    status !== "all" ||
+    sort !== "newest";
+
+  return {
+    program,
+    query,
+    access,
+    length,
+    status,
+    sort,
+    hasActiveFilters,
+    setProgram,
+    setQuery,
+    setAccess,
+    setLength,
+    setStatus,
+    setSort,
+    resetFilters,
+  };
 }

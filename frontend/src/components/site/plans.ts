@@ -1,5 +1,33 @@
+import type { BillingPlan } from "@/types/api";
+
 /**
- * Premium can't be bought yet: pricing shows "Coming soon" instead of a buy button.
- * Turn this on together with the bKash payment flow, never before it.
+ * Manual bKash & Nagad Send Money checkout is enabled.
+ * Users submit their transaction ID, amount, and sender phone for admin verification.
  */
-export const PAYMENTS_ENABLED: boolean = false;
+export const PAYMENTS_ENABLED: boolean = true;
+
+export interface BillingPlanInfo {
+  id: BillingPlan;
+  priceBdt: number;
+  durationDays: number;
+  durationMonths: number;
+}
+
+export const BILLING_PLANS: Record<BillingPlan, BillingPlanInfo> = {
+  quarterly: {
+    id: "quarterly",
+    priceBdt: 799,
+    durationDays: 90,
+    durationMonths: 3,
+  },
+  halfyear: {
+    id: "halfyear",
+    priceBdt: 1499,
+    durationDays: 180,
+    durationMonths: 6,
+  },
+};
+
+export function isBillingPlan(value: string): value is BillingPlan {
+  return value === "quarterly" || value === "halfyear";
+}

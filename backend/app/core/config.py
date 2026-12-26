@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     media_root: str = ""
     media_base_url: str = "/media"
 
+    # Manual bKash / Nagad Send Money payment configuration and admin access.
+    bkash_number: str = ""
+    bkash_account_type: str = "Personal"
+    nagad_number: str = ""
+    nagad_account_type: str = "Personal"
+    # Comma-separated list of admin email addresses (case-insensitive).
+    admin_emails: str = ""
+
     rate_limit_enabled: bool = True
     log_level: str = Field(default="INFO")
 
@@ -55,6 +63,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
+
+    def is_admin_email(self, email: str) -> bool:
+        return email.strip().lower() in self.admin_email_set()
 
     def validate_production(self) -> None:
         if not self.is_production:

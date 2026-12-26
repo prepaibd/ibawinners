@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  */
 
 const INLINE_TOKEN_SOURCE =
-  "(\\$[^$\\n]+?\\$|<br\\s*\\/?>|<(u|em|i|strong|b|sup|sub)>([\\s\\S]*?)<\\/\\2>|\\*\\*([^*\\n]+?)\\*\\*)";
+  "(\\$[^$\\n]+?\\$|<br\\s*\\/?>|<(u|em|i|strong|b|sup|sub|mark)>([\\s\\S]*?)<\\/\\2>|\\*\\*([^*\\n]+?)\\*\\*)";
 
 function renderInline(input: string, keyPrefix: string, depth = 0): ReactNode[] {
   if (!input || depth > 6) return input ? [input] : [];
@@ -65,6 +65,16 @@ function renderInline(input: string, keyPrefix: string, depth = 0): ReactNode[] 
           break;
         case "sub":
           out.push(<sub key={key}>{inner}</sub>);
+          break;
+        case "mark":
+          out.push(
+            <mark
+              key={key}
+              className="rounded-md bg-primary-tint px-1.5 py-0.5 font-semibold text-primary ring-1 ring-primary/35"
+            >
+              {inner}
+            </mark>,
+          );
           break;
         default:
           out.push(<Fragment key={key}>{inner}</Fragment>);

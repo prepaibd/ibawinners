@@ -17,6 +17,7 @@ export interface MockUser {
   targetDate?: string;
   plan: "free" | "premium";
   planRenewsAt?: string;
+  isAdmin?: boolean;
 }
 
 export interface AppState {

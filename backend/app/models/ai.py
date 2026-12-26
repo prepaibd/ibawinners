@@ -11,6 +11,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -49,6 +50,9 @@ class QuestionReport(UUIDPrimaryKeyMixin, Base):
     """A student flagging a wrong answer key, typo or unclear solution."""
 
     __tablename__ = "question_reports"
+    __table_args__ = (
+        Index("ix_question_reports_status_created", "status", text("created_at DESC")),
+    )
 
     user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True
@@ -62,6 +66,13 @@ class QuestionReport(UUIDPrimaryKeyMixin, Base):
     reason: Mapped[str] = mapped_column(String(32))
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Admin triage: "open" | "resolved"
+    status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    admin_note: Mapped[str | None] = mapped_column(String(300))
 
 
 class AiThread(UUIDPrimaryKeyMixin, Base):

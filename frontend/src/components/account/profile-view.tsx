@@ -1,5 +1,5 @@
 "use client";
-import { Check, Crown, LogOut, Monitor, Moon, Shield, Sliders, Sun, UserRound } from "lucide-react";
+import { Check, Clock, Crown, LogOut, Monitor, Moon, Shield, Sliders, Sun, UserRound, XCircle } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -11,11 +11,12 @@ import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { googleLoginUrl, serverDeleteAccount } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/http";
+import { listMyPayments } from "@/lib/api/payments";
 import { formatDate } from "@/lib/format";
 import { useNav } from "@/lib/nav";
 import { actions, useAppState, useHydrated } from "@/lib/store/app-store";
 import { cn } from "@/lib/utils";
-import type { Program } from "@/types/api";
+import type { PaymentRequestOut, Program } from "@/types/api";
 
 const inputCls =
   "h-11 w-full rounded-lg border border-border bg-surface px-3.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:bg-surface-2 disabled:text-muted";
@@ -32,7 +33,26 @@ export function ProfileView() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<"reauth" | "failed" | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [payments, setPayments] = useState<PaymentRequestOut[]>([]);
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!user) {
+      setPayments([]);
+      return;
+    }
+    let cancelled = false;
+    listMyPayments()
+      .then((rows) => {
+        if (!cancelled) setPayments(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const latestPayment = payments[0] ?? null;
 
   const sidebarContent = (
     <div className="space-y-1">
@@ -189,27 +209,77 @@ export function ProfileView() {
         <Card id="profile-plan" className="scroll-mt-24 p-5 sm:p-6">
           <h2 className="text-base font-bold">{t("plan")}</h2>
           {user.plan === "premium" ? (
-            <div className="mt-3">
+            <div className="mt-3 space-y-2">
               <Badge tone="accent">
                 <Crown className="size-3" />
                 {t("premium")}
               </Badge>
               {user.planRenewsAt && (
-                <p className="mt-2 text-sm text-muted">
+                <p className="text-sm text-muted">
                   {t("renews", { date: formatDate(user.planRenewsAt) })}
                 </p>
               )}
-            </div>
-          ) : (
-            <div className="mt-3">
-              <Badge tone="neutral">{t("free")}</Badge>
-              <p className="mt-2 text-sm text-muted">{t("upgradeHint")}</p>
+              {latestPayment?.status === "pending" && (
+                <div className="mt-3 rounded-lg border border-accent/30 bg-accent-tint/50 p-3 text-xs">
+                  <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                    <Clock className="size-3.5 text-warning" aria-hidden="true" />
+                    {t("paymentPending", {
+                      method: latestPayment.method === "bkash" ? "bKash" : "Nagad",
+                      trx: latestPayment.transactionId,
+                    })}
+                  </p>
+                </div>
+              )}
               <Link
                 href="/pricing"
-                className={buttonVariants({ variant: "accent", size: "sm", className: "mt-3" })}
+                className={buttonVariants({ variant: "outline", size: "sm", className: "mt-2" })}
               >
-                <Crown /> {t("upgrade")}
+                {t("extendPlan")}
               </Link>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-3">
+              <Badge tone="neutral">{t("free")}</Badge>
+              {latestPayment?.status === "pending" ? (
+                <div className="rounded-lg border border-accent/30 bg-accent-tint/50 p-3.5 text-sm">
+                  <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                    <Clock className="size-4 text-warning" aria-hidden="true" />
+                    {t("paymentPendingTitle")}
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    {t("paymentPending", {
+                      method: latestPayment.method === "bkash" ? "bKash" : "Nagad",
+                      trx: latestPayment.transactionId,
+                    })}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {latestPayment?.status === "rejected" && (
+                    <div className="rounded-lg border border-error/30 bg-error-tint/50 p-3.5 text-sm">
+                      <p className="flex items-center gap-1.5 font-semibold text-error">
+                        <XCircle className="size-4" aria-hidden="true" />
+                        {t("paymentRejectedTitle")}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {latestPayment.reviewNote
+                          ? t("paymentRejectedNote", {
+                              trx: latestPayment.transactionId,
+                              note: latestPayment.reviewNote,
+                            })
+                          : t("paymentRejectedGeneric", { trx: latestPayment.transactionId })}
+                      </p>
+                    </div>
+                  )}
+                  <p className="text-sm text-muted">{t("upgradeHint")}</p>
+                  <Link
+                    href="/pricing"
+                    className={buttonVariants({ variant: "accent", size: "sm" })}
+                  >
+                    <Crown /> {t("upgrade")}
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </Card>

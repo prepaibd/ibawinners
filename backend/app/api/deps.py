@@ -6,12 +6,25 @@ import jwt
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.security import ACCESS_COOKIE, decode_access_token
 from app.db.session import session_iter
-from app.models import Session, User
+from app.models import Plan, Session, User
 
 DbSession = Annotated[AsyncSession, Depends(session_iter)]
+
+
+async def _enforce_plan_expiry(db: AsyncSession, user: User, now: datetime) -> None:
+    """Downgrade an expired Premium account back to Free as soon as it is loaded."""
+    if (
+        user.plan == Plan.premium
+        and user.plan_renews_at is not None
+        and user.plan_renews_at <= now
+    ):
+        user.plan = Plan.free
+        await db.commit()
+        await db.refresh(user)
 
 
 async def get_auth(request: Request, db: DbSession) -> tuple[User, Session]:
@@ -39,6 +52,7 @@ async def get_auth(request: Request, db: DbSession) -> tuple[User, Session]:
     user = await db.get(User, user_id)
     if user is None or not user.is_active:
         raise AppError(401, "not_authenticated", "Authentication required.")
+    await _enforce_plan_expiry(db, user, now)
     return user, session
 
 
@@ -75,6 +89,7 @@ async def get_optional_user(request: Request, db: DbSession) -> User | None:
     user = await db.get(User, user_id)
     if user is None or not user.is_active:
         return None
+    await _enforce_plan_expiry(db, user, now)
     return user
 
 
@@ -88,3 +103,12 @@ async def require_verified(user: CurrentUser) -> User:
 
 
 VerifiedUser = Annotated[User, Depends(require_verified)]
+
+
+async def require_admin(user: CurrentUser) -> User:
+    if not get_settings().is_admin_email(user.email):
+        raise AppError(403, "admin_required", "Administrator access is required.")
+    return user
+
+
+AdminUser = Annotated[User, Depends(require_admin)]

@@ -235,6 +235,22 @@ export interface ExamDetail extends ExamSummary {
   questions: Question[];
 }
 
+export interface ExamQuestionStat {
+  sectionId: string;
+  difficulty: Difficulty;
+  questionType: string;
+  answerType: AnswerType;
+  status: QuestionStatus;
+  topicId: string;
+  subtopicId: string;
+}
+
+export interface ExamAnalytics extends ExamSummary {
+  generalInstructions: string[] | null;
+  sectionsDetail: SectionDetail[];
+  questionStats: ExamQuestionStat[];
+}
+
 export interface QuestionDetail extends Question {
   exam: {
     id: string;
@@ -640,4 +656,216 @@ export interface AiQuestionContext {
   shortcutEn: string | null;
   shortcutBnMix: string | null;
   groupSolution: GroupSolution | null;
+}
+
+// ---------------------------------------------------------------------------
+// Manual bKash / Nagad Payments & Admin Moderation
+// ---------------------------------------------------------------------------
+
+export type BillingPlan = "quarterly" | "halfyear";
+export type PaymentMethod = "bkash" | "nagad";
+export type PaymentStatus = "pending" | "approved" | "rejected";
+
+export interface PaymentPlanOut {
+  id: BillingPlan;
+  name: string;
+  priceBdt: number;
+  durationDays: number;
+  durationMonths: number;
+  badge: string | null;
+}
+
+export interface PaymentMethodConfigOut {
+  method: PaymentMethod;
+  label: string;
+  number: string;
+  accountType: string;
+  enabled: boolean;
+}
+
+export interface PaymentConfigOut {
+  currency: "BDT";
+  plans: PaymentPlanOut[];
+  methods: PaymentMethodConfigOut[];
+}
+
+export interface SubmitPaymentPayload {
+  plan: BillingPlan;
+  method: PaymentMethod;
+  amountBdt: number;
+  senderPhone: string;
+  transactionId: string;
+}
+
+export interface PaymentRequestOut {
+  id: string;
+  plan: BillingPlan;
+  method: PaymentMethod;
+  expectedAmountBdt: number;
+  amountBdt: number;
+  senderPhone: string;
+  transactionId: string;
+  status: PaymentStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  grantedUntil: string | null;
+  createdAt: string;
+}
+
+export interface AdminPaymentRequestOut extends PaymentRequestOut {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userPlan: Plan;
+  userPlanRenewsAt: string | null;
+}
+
+export interface AdminPaymentListOut {
+  items: AdminPaymentRequestOut[];
+  total: number;
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+}
+
+export interface AdminExamItemOut {
+  id: string;
+  slug: string;
+  title: string;
+  program: Program;
+  programName: string;
+  session: string;
+  year: number | null;
+  questionCount: number;
+  durationMin: number;
+  access: AccessTier;
+  isPublished: boolean;
+}
+
+export interface AdminUserSummaryOut {
+  id: string;
+  name: string;
+  email: string;
+  program: Program;
+  plan: Plan;
+  /** `plan`, but already "free" once planRenewsAt has passed. */
+  effectivePlan: Plan;
+  planRenewsAt: string | null;
+  isActive: boolean;
+  isAdmin: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  savedQuestionsCount: number;
+  attemptsCount: number;
+}
+
+export interface AdminUserListOut {
+  items: AdminUserSummaryOut[];
+  total: number;
+  hasMore: boolean;
+  counts: { total: number; active: number; inactive: number; premium: number; free: number };
+}
+
+export interface AdminWeakTopicOut {
+  topicId: string;
+  topicName: string;
+  subjectSlug: string;
+  attempted: number;
+  accuracy: number;
+}
+
+export interface AdminUserDetailOut extends AdminUserSummaryOut {
+  savedTopicsCount: number;
+  savedTermsCount: number;
+  practiceSolvedCount: number;
+  wrongAnswersCount: number;
+  payments: PaymentRequestOut[];
+  weakTopics: AdminWeakTopicOut[];
+}
+
+/** Premium with neither durationDays nor planRenewsAt means lifetime access. */
+export interface AdminCreateUserPayload {
+  name: string;
+  email: string;
+  program: Program;
+  plan: Plan;
+  durationDays?: number;
+  planRenewsAt?: string;
+}
+
+/** Omitted fields are left alone. Any expiry field implies Premium. */
+export interface AdminUpdateUserPayload {
+  name?: string;
+  program?: Program;
+  isActive?: boolean;
+  plan?: Plan;
+  durationDays?: number;
+  planRenewsAt?: string;
+  clearPlanExpiry?: boolean;
+}
+
+export type StudentResult = "correct" | "wrong" | "unattempted";
+
+export interface AdminQuestionSaverOut {
+  bookmarkId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userPlan: Plan;
+  note: string | null;
+  createdAt: string;
+  studentLastResult: StudentResult;
+}
+
+export interface AdminSavedQuestionEntryOut extends AdminQuestionSaverOut {
+  question: BookmarkQuestionPreview;
+}
+
+export interface AdminSavedQuestionListOut {
+  items: AdminSavedQuestionEntryOut[];
+  total: number;
+  hasMore: boolean;
+}
+
+export interface AdminSavedHotspotItemOut {
+  question: BookmarkQuestionPreview;
+  saveCount: number;
+  notesCount: number;
+  lastSavedAt: string;
+  /** % of all graded answers to this question that were wrong; null when never answered. */
+  wrongRate: number | null;
+  recentNotes: string[];
+}
+
+export interface AdminSavedHotspotListOut {
+  items: AdminSavedHotspotItemOut[];
+  total: number;
+  hasMore: boolean;
+}
+
+export interface AdminQuestionSaversOut {
+  question: BookmarkQuestionPreview;
+  savers: AdminQuestionSaverOut[];
+}
+
+export type ReportStatus = "open" | "resolved";
+
+export interface AdminQuestionReportOut {
+  id: string;
+  reason: ReportReason;
+  note: string | null;
+  status: ReportStatus;
+  adminNote: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+  user: { id: string; name: string; email: string } | null;
+  question: BookmarkQuestionPreview;
+}
+
+export interface AdminQuestionReportListOut {
+  items: AdminQuestionReportOut[];
+  total: number;
+  hasMore: boolean;
+  openCount: number;
+  resolvedCount: number;
 }

@@ -19,10 +19,25 @@ export const checkPracticeAnswer = (body: {
   reveal?: boolean;
   scopeKey?: string | null;
   sessionTitle?: string | null;
-}) => apiPost<PracticeCheckResponse>("/practice/check", body);
+}) => {
+  sessionsCache = null;
+  return apiPost<PracticeCheckResponse>("/practice/check", body);
+};
 
-export const listPracticeSessions = () =>
-  apiGet<PracticeSessionSummary[]>("/practice/sessions");
+// Share one request across sibling components (sidebar + main grid) during a page view.
+let sessionsCache: { at: number; promise: Promise<PracticeSessionSummary[]> } | null = null;
+
+export function listPracticeSessions(): Promise<PracticeSessionSummary[]> {
+  if (sessionsCache && Date.now() - sessionsCache.at < 3000) {
+    return sessionsCache.promise;
+  }
+  const promise = apiGet<PracticeSessionSummary[]>("/practice/sessions");
+  sessionsCache = { at: Date.now(), promise };
+  promise.catch(() => {
+    if (sessionsCache?.promise === promise) sessionsCache = null;
+  });
+  return promise;
+}
 
 /** The user's session for a scope, or `null` if they haven't started it yet. */
 export const getPracticeSession = (scopeKey: string) =>
@@ -41,7 +56,12 @@ export const upsertPracticeSession = (
       answerText?: string | null;
     }[];
   },
-) => apiPut<PracticeSessionDetail>(`/practice/sessions/${encodeScopePath(scopeKey)}`, body);
+) => {
+  sessionsCache = null;
+  return apiPut<PracticeSessionDetail>(`/practice/sessions/${encodeScopePath(scopeKey)}`, body);
+};
 
-export const deletePracticeSession = (scopeKey: string) =>
-  apiDelete<void>(`/practice/sessions/${encodeScopePath(scopeKey)}`);
+export const deletePracticeSession = (scopeKey: string) => {
+  sessionsCache = null;
+  return apiDelete<void>(`/practice/sessions/${encodeScopePath(scopeKey)}`);
+};

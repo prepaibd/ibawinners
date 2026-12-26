@@ -37,14 +37,14 @@ export function AppTopBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:px-5">
+      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-1.5 border-b border-border bg-surface/95 px-2.5 backdrop-blur sm:gap-2 sm:px-5">
         {/* Left: Mobile Contextual Sidebar Trigger + Brand */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={toggleDrawer}
             aria-label={`Open ${drawerLabel} sidebar`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-2 lg:hidden"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-2 sm:px-2.5 lg:hidden"
           >
             <PanelLeft className="size-4 text-muted" aria-hidden="true" />
             <span>{drawerLabel}</span>
@@ -87,12 +87,12 @@ export function AppTopBar() {
         </nav>
 
         {/* Right Utility Cluster: Quick Jump, Saved, Theme, User Menu */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={() => setQuickJumpOpen(true)}
             aria-label="Quick jump (Command K)"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface-2/70 px-2.5 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:text-foreground"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface-2/70 px-2 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:text-foreground sm:px-2.5"
           >
             <Search className="size-3.5" aria-hidden="true" />
             <span className="hidden xl:inline">Jump…</span>
@@ -107,7 +107,7 @@ export function AppTopBar() {
             aria-current={savedActive ? "page" : undefined}
             title={t("saved")}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+              "hidden h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors sm:inline-flex",
               savedActive
                 ? "border-primary/30 bg-primary-tint text-primary"
                 : "border-border bg-surface text-muted hover:bg-surface-2 hover:text-foreground",

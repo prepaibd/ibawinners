@@ -136,6 +136,24 @@ class ExamDetailOut(ExamSummaryOut):
     questions: list[QuestionOut] = Field(default_factory=list)
 
 
+class ExamQuestionStatOut(CamelModel):
+    section_id: uuid.UUID
+    difficulty: Difficulty
+    question_type: str
+    answer_type: AnswerType
+    status: QuestionStatus
+    topic_id: uuid.UUID
+    subtopic_id: uuid.UUID
+
+
+class ExamAnalyticsOut(ExamSummaryOut):
+    """Content-safe exam overview and topic/difficulty stats (no stems, options, or passages)."""
+
+    general_instructions: list[str] | None = None
+    sections_detail: list[SectionDetailOut] = Field(default_factory=list)
+    question_stats: list[ExamQuestionStatOut] = Field(default_factory=list)
+
+
 class QuestionExamMetaOut(CamelModel):
     id: uuid.UUID
     slug: str

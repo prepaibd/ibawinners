@@ -152,3 +152,74 @@ def test_metadata_tidy_helpers():
     assert tidy_marks_display("30 Questions\n30 marks") == "30 Questions | 30 marks"
     assert tidy_marks_display("[70 marks]") == "70 marks"
     assert tidy_marks_display("30 × 1 = 30 marks") == "30 × 1 = 30 marks"
+
+
+def test_default_exam_access_and_duration_rules():
+    from app.models import Program
+    from app.services.ingestion import (
+        ExamRow,
+        SectionRow,
+        default_exam_access,
+        default_exam_duration_min,
+    )
+
+    def _exam(slug: str, program: Program, year: int) -> ExamRow:
+        return ExamRow(
+            id=slug,
+            code=slug.replace("-", "_"),
+            program=program,
+            program_name=program.value.upper(),
+            institute="IBA (DU)",
+            session=str(year),
+            year=year,
+            title=slug,
+            time_allowed=None,
+            total_marks=None,
+            general_instructions=None,
+            question_count=75,
+        )
+
+    exams = [
+        _exam("bba-2013-2014", Program.bba, 2013),
+        _exam("bba-2014-2015", Program.bba, 2014),
+        _exam("bba-2015-2016", Program.bba, 2015),
+        _exam("bba-2016-2017", Program.bba, 2016),
+        _exam("bba-2017-2018", Program.bba, 2017),
+        _exam("bba-2019-2020", Program.bba, 2019),
+        _exam("mba-2014-nov", Program.mba, 2014),
+        _exam("mba-2015-dec", Program.mba, 2015),
+        _exam("mba-2023-dec", Program.mba, 2023),
+        _exam("mba-2024-dec", Program.mba, 2024),
+        _exam("mba-2025-dec", Program.mba, 2025),
+    ]
+    access = default_exam_access(exams)
+    assert access["bba-2013-2014"] == AccessTier.free
+    assert access["bba-2014-2015"] == AccessTier.free
+    assert access["bba-2015-2016"] == AccessTier.premium
+    assert access["bba-2016-2017"] == AccessTier.premium
+    assert access["bba-2017-2018"] == AccessTier.free
+    assert access["bba-2019-2020"] == AccessTier.free
+    assert access["mba-2014-nov"] == AccessTier.free
+    assert access["mba-2015-dec"] == AccessTier.premium
+    assert access["mba-2023-dec"] == AccessTier.premium
+    assert access["mba-2024-dec"] == AccessTier.free
+    assert access["mba-2025-dec"] == AccessTier.free
+
+    def _sec(subject_id: str) -> SectionRow:
+        return SectionRow(
+            id=f"ex-{subject_id}",
+            exam_id="ex",
+            part_no=1,
+            part_label=None,
+            part_marks_display=None,
+            part_instruction=None,
+            section_no=1,
+            label=subject_id,
+            marks_display=None,
+            subject_id=subject_id,
+            order=1,
+            question_count=10,
+        )
+
+    assert default_exam_duration_min([_sec("mathematics"), _sec("language")]) == 90
+    assert default_exam_duration_min([_sec("mathematics"), _sec("writing")]) == 120

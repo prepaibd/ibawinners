@@ -1,5 +1,6 @@
 "use client";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { GoPremiumCard } from "./go-premium-card";
 import { useSidebarDrawer } from "./sidebar-drawer-context";
@@ -31,6 +32,16 @@ export function AppWorkspaceShell({
   mainClassName,
 }: AppWorkspaceShellProps) {
   const { drawerOpen, setDrawerOpen, desktopCollapsed, toggleDesktopCollapsed } = useSidebarDrawer();
+
+  // Lock background page scroll while mobile slide-over drawer is open.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [drawerOpen]);
 
   return (
     <div className="relative flex min-h-[calc(100dvh-4rem)] flex-1">
@@ -72,7 +83,7 @@ export function AppWorkspaceShell({
               onClick={() => setDrawerOpen(false)}
               title="Close sidebar"
               aria-label="Close sidebar"
-              className="grid size-7 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-foreground lg:hidden"
+              className="grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground lg:hidden"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
